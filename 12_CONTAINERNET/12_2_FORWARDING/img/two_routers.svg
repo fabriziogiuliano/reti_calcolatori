@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 760 455" font-family="Helvetica, Arial, sans-serif">
+  <title>Topology of 02: h1, h2 on r1; h3 on r2; r1 and r2 on 192.168.12.0/30; r1 has 10.0.0.0/16 via r2, which overlaps with its connected 10.0.2.0/24</title>
+  <defs>
+    <symbol id="pc" viewBox="-32 -30 64 60" overflow="visible">
+      <rect x="-30" y="-28" width="60" height="40" rx="3" fill="#eef2f5" stroke="#4a5866" stroke-width="2"/>
+      <rect x="-25" y="-23" width="50" height="30" fill="#cfe1f2"/>
+      <rect x="-5" y="12" width="10" height="8" fill="#4a5866"/>
+      <rect x="-18" y="20" width="36" height="5" rx="2" fill="#4a5866"/>
+    </symbol>
+    <marker id="wa" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="3" markerHeight="3" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#fff"/></marker>
+    <symbol id="router" viewBox="-55 -32 110 64" overflow="visible">
+      <ellipse cx="0" cy="14" rx="52" ry="16" fill="#0d4f82"/>
+      <rect x="-52" y="-14" width="104" height="28" fill="#1667a3"/>
+      <ellipse cx="0" cy="-14" rx="52" ry="16" fill="#3a9ad9" stroke="#0d4f82"/>
+      <g stroke="#fff" stroke-width="2.4" stroke-linecap="round">
+        <line x1="-24" y1="-20" x2="-8" y2="-16" marker-end="url(#wa)"/>
+        <line x1="24" y1="-8" x2="8" y2="-12" marker-end="url(#wa)"/>
+        <line x1="20" y1="-22" x2="8" y2="-16" marker-end="url(#wa)"/>
+        <line x1="-20" y1="-6" x2="-8" y2="-12" marker-end="url(#wa)"/>
+      </g>
+    </symbol>
+  </defs>
+  <rect width="760" height="455" fill="#fff"/>
+
+  <!-- links -->
+  <g stroke="#4a5866" stroke-width="2.5">
+    <line x1="140" y1="80" x2="250" y2="148"/>
+    <line x1="140" y1="260" x2="250" y2="192"/>
+    <line x1="330" y1="170" x2="470" y2="170"/>
+    <line x1="570" y1="170" x2="652" y2="170"/>
+  </g>
+
+  <!-- r1 -->
+  <use xlink:href="#router" x="225" y="138" width="110" height="64"/>
+  <text x="280" y="122" text-anchor="middle" font-size="14" font-weight="bold" fill="#1f2a33">r1</text>
+  <!-- r2 -->
+  <use xlink:href="#router" x="465" y="138" width="110" height="64"/>
+  <text x="520" y="122" text-anchor="middle" font-size="14" font-weight="bold" fill="#1f2a33">r2</text>
+
+  <g font-size="11" fill="#1f7fc4" text-anchor="middle">
+        
+    <text x="400" y="190">192.168.12.0/30</text>
+  </g>
+
+  <!-- hosts -->
+  <use xlink:href="#pc" x="78" y="50" width="64" height="60"/>
+  <text x="110" y="38" text-anchor="middle" font-size="14" font-weight="bold" fill="#1f2a33">h1</text>
+  <text x="110" y="126" text-anchor="middle" font-size="11" fill="#1f7fc4">10.0.1.1/24</text>
+
+  <use xlink:href="#pc" x="78" y="230" width="64" height="60"/>
+  <text x="110" y="218" text-anchor="middle" font-size="14" font-weight="bold" fill="#1f2a33">h2</text>
+  <text x="110" y="306" text-anchor="middle" font-size="11" fill="#1f7fc4">10.0.2.1/24</text>
+
+  <use xlink:href="#pc" x="648" y="140" width="64" height="60"/>
+  <text x="680" y="128" text-anchor="middle" font-size="14" font-weight="bold" fill="#1f2a33">h3</text>
+  <text x="680" y="216" text-anchor="middle" font-size="11" fill="#1f7fc4">10.0.3.1/24</text>
+
+  <!-- interfaces of r1 and r2 -->
+  <g font-size="13" font-weight="bold" fill="#1f7fc4">
+    <text x="168" y="130">eth0</text>
+    <text x="168" y="222">eth1</text>
+    <text x="336" y="160">eth2</text>
+    <text x="426" y="160">eth1</text>
+    <text x="580" y="160">eth0</text>
+  </g>
+
+  <!-- forwarding table of r1 -->
+  <g font-size="14" fill="#1f2a33">
+    <text x="400" y="248" text-anchor="middle" font-weight="bold">table of r1</text>
+    <rect x="280" y="258" width="240" height="150" fill="#fff" stroke="#4a5866" stroke-width="1.5"/>
+    <rect x="280" y="258" width="240" height="30" fill="#e3ebf2" stroke="#4a5866" stroke-width="1.5"/>
+    <line x1="430" y1="258" x2="430" y2="408" stroke="#4a5866" stroke-width="1.5"/>
+    <g stroke="#c9d3dc"><line x1="280" y1="318" x2="520" y2="318"/><line x1="280" y1="348" x2="520" y2="348"/><line x1="280" y1="378" x2="520" y2="378"/></g>
+    <text x="355" y="278" text-anchor="middle" font-weight="bold">destination</text>
+    <text x="475" y="278" text-anchor="middle" font-weight="bold">port</text>
+    <text x="292" y="308">10.0.1.0/24</text><text x="475" y="308" text-anchor="middle">r1-eth0</text>
+    <text x="292" y="338" fill="#c0504d" font-weight="bold">10.0.2.0/24</text><text x="475" y="338" text-anchor="middle" fill="#c0504d" font-weight="bold">r1-eth1</text>
+    <text x="292" y="368">192.168.12.0/30</text><text x="475" y="368" text-anchor="middle">r1-eth2</text>
+    <text x="292" y="398" fill="#c0504d" font-weight="bold">10.0.0.0/16</text><text x="475" y="398" text-anchor="middle" fill="#c0504d" font-weight="bold">r1-eth2</text>
+  </g>
+  <text x="400" y="438" text-anchor="middle" font-size="13" fill="#4a5866">10.0.2.1 matches both red rows: the /24 wins, r1-eth1 · 10.0.3.1 matches only the /16, r1-eth2</text>
+</svg>

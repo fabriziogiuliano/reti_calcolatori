@@ -189,7 +189,7 @@ containernet> h1 ping -c3 h2
 
 The ping works (`0% packet loss`), with a time of about 20 ms: the 10 ms of the link `h1`–`s1`, once in each direction.
 
-Next: [12_1](../12_1_PERFORMANCE) measures this kind of network with ping and iperf; [12_2](../12_2_SIMPLE_OVS_CONF) goes back to the switch with the empty table, and fills it by hand.
+Next: [12_1](../12_1_PERFORMANCE) measures this kind of network with ping and iperf; [12_2](../12_2_FORWARDING) builds routers, then goes back to the switch with the empty table and fills it by hand.
 
 ### Clean up
 

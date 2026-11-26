@@ -12,7 +12,7 @@ Install Containernet once, following [12_0_INSTALL](12_0_INSTALL/). It creates t
 |---|---|---|
 | [12_0_INSTALL](12_0_INSTALL/) | install Containernet on Ubuntu 26.04 (with a patch) and the environment `cn`; first network: without a controller the ping fails, a different switch fixes it | – |
 | [12_1_PERFORMANCE](12_1_PERFORMANCE/) | measure the network with ping and iperf (TCP, UDP): bandwidth, delay and loss changed by hand, switches in cascade, a bottleneck, two flows sharing it; one terminal per host with `mnexec` | 1.4 |
-| [12_2_SIMPLE_OVS_CONF](12_2_SIMPLE_OVS_CONF/) | the switch of 12_0 with an empty table, filled by hand with flow rules | 4.4 |
+| [12_2_FORWARDING](12_2_FORWARDING/) | destination-based vs generalized forwarding: a Linux router, two routers with the longest prefix match, the same forwarding as OpenFlow rules written by hand, then a normal OVS switch plus one rule on the layer 4 protocol (UDP dropped) | 4.2, 4.4 |
 | [12_3_TEMPLATE_CONTROLLER](12_3_TEMPLATE_CONTROLLER/) | the pieces of an SDN controller (os-ken) in a minimal template | 5.5 |
 | [12_4_MONITORING](12_4_MONITORING/) | the template becomes a tool: the controller measures bandwidth and delay of every link, every second | 5.5, 5.7 |
 | [12_5_REST_ROUTER](12_5_REST_ROUTER/) | an SDN controller turns two switches into routers, configured via REST; [wiki](12_5_REST_ROUTER/docs/README.md) with diagrams | 4.4, 5.5 |
