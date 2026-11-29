@@ -1,5 +1,8 @@
 from mininet.net import Mininet
 from mininet.cli import CLI
+from mininet.log import setLogLevel
+
+setLogLevel('info')
 
 # The simplest router: two hosts in two different networks,
 # a class A network (10.0.0.0/8) and a class C network (192.168.1.0/24),

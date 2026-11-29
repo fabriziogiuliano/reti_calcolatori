@@ -1,5 +1,8 @@
 from mininet.net import Mininet
 from mininet.cli import CLI
+from mininet.log import setLogLevel
+
+setLogLevel('info')
 
 # Two routers, static routes, longest prefix match.
 # h1, h2 are on r1; h3 is on r2.

@@ -1,6 +1,9 @@
 from mininet.net import Mininet
 from mininet.node import OVSBridge
 from mininet.cli import CLI
+from mininet.log import setLogLevel
+
+setLogLevel('info')
 
 # Generalized forwarding: s1 is a normal switch (OVSBridge, as in 12_0)
 # plus ONE rule on the layer 4 protocol: UDP is dropped.

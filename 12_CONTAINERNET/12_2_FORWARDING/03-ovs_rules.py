@@ -1,5 +1,8 @@
 from mininet.net import Mininet
 from mininet.cli import CLI
+from mininet.log import setLogLevel
+
+setLogLevel('info')
 
 # The default switch with no controller: its table is empty and it drops
 # every packet (as in 12_0). Here we fill the table by hand: destination-based
