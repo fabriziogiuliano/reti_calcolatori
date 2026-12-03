@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 300" font-family="Helvetica, Arial, sans-serif">
+  <title>qdiscs on the output interface s1-eth2: TCLink with max_queue_size vs BufferLink with buffer</title>
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#4a5866"/></marker>
+  </defs>
+  <rect x="0" y="0" width="780" height="300" fill="#fff"/>
+
+  <!-- TCLink -->
+  <text x="20" y="30" font-size="14" font-weight="bold" fill="#1f2a33">TCLink(bw=10, delay='10ms', max_queue_size=50)</text>
+  <text x="20" y="86" font-size="12" fill="#4a5866">packets</text>
+  <text x="20" y="101" font-size="12" fill="#4a5866">from s1</text>
+  <line x1="75" y1="92" x2="118" y2="92" stroke="#4a5866" stroke-width="2" marker-end="url(#ar)"/>
+  <rect x="120" y="50" width="330" height="84" rx="6" fill="#fdecea" stroke="#c0392b" stroke-width="2"/>
+  <text x="285" y="72" text-anchor="middle" font-size="13" font-weight="bold" fill="#c0392b">netem: delay 10 ms + queue, limit 50</text>
+  <rect x="135" y="84" width="140" height="36" rx="4" fill="#fff" stroke="#c0392b"/>
+  <text x="205" y="99" text-anchor="middle" font-size="11" fill="#1f2a33">~12 in the delay</text>
+  <text x="205" y="113" text-anchor="middle" font-size="10" fill="#4a5866">(the "cable")</text>
+  <rect x="295" y="84" width="140" height="36" rx="4" fill="#fff" stroke="#c0392b"/>
+  <text x="365" y="99" text-anchor="middle" font-size="11" fill="#1f2a33">~38 waiting</text>
+  <text x="365" y="113" text-anchor="middle" font-size="10" fill="#4a5866">(the real queue)</text>
+  <line x1="450" y1="92" x2="498" y2="92" stroke="#4a5866" stroke-width="2" marker-end="url(#ar)"/>
+  <rect x="500" y="66" width="130" height="52" rx="6" fill="#eaf3fb" stroke="#1f7fc4" stroke-width="2"/>
+  <text x="565" y="88" text-anchor="middle" font-size="13" font-weight="bold" fill="#1f7fc4">htb</text>
+  <text x="565" y="105" text-anchor="middle" font-size="11" fill="#1f2a33">10 Mbit/s</text>
+  <line x1="630" y1="92" x2="678" y2="92" stroke="#4a5866" stroke-width="2" marker-end="url(#ar)"/>
+  <text x="685" y="96" font-size="12" fill="#4a5866">to s2</text>
+  <text x="120" y="150" font-size="11" fill="#c0392b">the 50 places are shared: the packets in the delay take places of the queue</text>
+
+  <!-- BufferLink -->
+  <text x="20" y="195" font-size="14" font-weight="bold" fill="#1f2a33">BufferLink(bw=10, delay='10ms', buffer=10)</text>
+  <text x="20" y="251" font-size="12" fill="#4a5866">packets</text>
+  <text x="20" y="266" font-size="12" fill="#4a5866">from s1</text>
+  <line x1="75" y1="257" x2="118" y2="257" stroke="#4a5866" stroke-width="2" marker-end="url(#ar)"/>
+  <rect x="120" y="225" width="160" height="64" rx="6" fill="#f2f4f6" stroke="#4a5866" stroke-width="2"/>
+  <text x="200" y="246" text-anchor="middle" font-size="13" font-weight="bold" fill="#4a5866">netem</text>
+  <text x="200" y="262" text-anchor="middle" font-size="11" fill="#1f2a33">delay 10 ms, limit 100000</text>
+  <text x="200" y="278" text-anchor="middle" font-size="10" fill="#4a5866">the cable: never drops</text>
+  <line x1="280" y1="257" x2="318" y2="257" stroke="#4a5866" stroke-width="2" marker-end="url(#ar)"/>
+  <rect x="320" y="225" width="150" height="64" rx="6" fill="#fff4e0" stroke="#d68910" stroke-width="2"/>
+  <text x="395" y="246" text-anchor="middle" font-size="13" font-weight="bold" fill="#d68910">pfifo</text>
+  <text x="395" y="262" text-anchor="middle" font-size="11" fill="#1f2a33">limit 10 packets</text>
+  <text x="395" y="278" text-anchor="middle" font-size="10" fill="#4a5866">the buffer: drops here</text>
+  <line x1="470" y1="257" x2="508" y2="257" stroke="#4a5866" stroke-width="2" marker-end="url(#ar)"/>
+  <rect x="510" y="225" width="130" height="64" rx="6" fill="#eaf3fb" stroke="#1f7fc4" stroke-width="2"/>
+  <text x="575" y="246" text-anchor="middle" font-size="13" font-weight="bold" fill="#1f7fc4">tbf</text>
+  <text x="575" y="262" text-anchor="middle" font-size="11" fill="#1f2a33">10 Mbit/s</text>
+  <text x="575" y="278" text-anchor="middle" font-size="10" fill="#4a5866">the line</text>
+  <line x1="640" y1="257" x2="678" y2="257" stroke="#4a5866" stroke-width="2" marker-end="url(#ar)"/>
+  <text x="685" y="261" font-size="12" fill="#4a5866">to s2</text>
+</svg>

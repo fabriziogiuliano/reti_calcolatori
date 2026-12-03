@@ -4,7 +4,7 @@
 import socket
 import threading
 
-SERVER = ("127.0.0.1", 12000)
+SERVER = ("0.0.0.0", 12000)
 
 
 def receive(conn, addr):

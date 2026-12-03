@@ -9,7 +9,7 @@ import subprocess
 import sys
 import time
 
-SERVER = ("127.0.0.1", 12000)
+PORT = 12000
 MSS = 1000
 
 parser = argparse.ArgumentParser(formatter_class=argparse.ArgumentDefaultsHelpFormatter)
@@ -17,10 +17,12 @@ parser.add_argument("--cc", default="cubic", help="congestion control, reno, cub
 parser.add_argument("--time", type=float, default=30, help="seconds of sending")
 parser.add_argument("--every", type=float, default=0.05, help="seconds between two cwnd samples")
 parser.add_argument("--out", default="cwnd.csv", help="CSV file for the samples")
+parser.add_argument("--ip", default="127.0.0.1", help="IP address of tcp_server.py")
 if len(sys.argv) == 1:     # no parameters: show the help
     parser.print_help()
     sys.exit()
 args = parser.parse_args()
+SERVER = (args.ip, PORT)
 
 sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
 

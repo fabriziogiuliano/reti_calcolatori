@@ -1,8 +1,10 @@
 # 12.1 Network performance: ping and iperf
 
-Kurose & Ross: Ch. 1, Sec. 1.4 (delay, loss, throughput).
+Kurose & Ross: Ch. 1, Sec. 1.4 (delay, loss, throughput); Ch. 3, Sec. 3.7 (TCP congestion control); Ch. 4, Sec. 4.2 (buffers in the routers).
 
 Small networks of hosts and switches, with links of known bandwidth and delay. You measure them with two tools: **ping** (delay and loss) and **iperf** (throughput). The switches are the ones that work on their own (`OVSBridge`, seen at the end of [12_0_INSTALL](../12_0_INSTALL)): here we do not look inside them. To change the network you **edit the scripts by hand**.
+
+In the second part (steps 9–13) the same network runs the TCP client and server of [09_CONGESTION_CTL](../../09_CONGESTION_CTL/): you look at the congestion window over real links, at the **queue** of the bottleneck, and at how to emulate the buffer of a router correctly.
 
 Containernet must be installed as in [12_0_INSTALL](../12_0_INSTALL).
 
@@ -44,11 +46,14 @@ These are the commands of **iperf 2** (`iperf --version`), not iperf3. If it is 
 | File | Network |
 |---|---|
 | `01-chain.py` | `h1 – s1 – s2 – h2`, link `s1`–`s2` at 10 Mbit/s, 10 ms |
-| `02-cascade.py` | five switches in cascade, four links of 10 Mbit/s, 10 ms |
-| `03-bottleneck.py` | four switches, links at 100, **10**, 100 Mbit/s |
-| `04-two-senders.py` | `h1` and `h3` send to `h2` through the same 10 Mbit/s link |
+| `02-bottleneck.py` | four switches, links at 100, **10**, 100 Mbit/s |
+| `03-two-senders.py` | `h1` and `h3` send to `h2` through the same 10 Mbit/s link |
+| `04-chain-queue.py` | as `01-chain.py`, with a queue of 50 packets and TSO/GSO off |
+| `05-chain-experiment.py` | delay on `h1`–`s1`, 10 Mbit/s and a queue of 10 on `s1`–`s2`; runs the TCP experiment by itself |
+| `06-chain-buffer.py` | as `05`, with a `BufferLink`: delay and buffer on the same link |
+| `buffer_link.py` | the `BufferLink`: our extension of Mininet (step 13) |
 
-Only the links between switches are `TCLink`; the links of the hosts have no limits.
+In `01`–`04` only the links between switches are `TCLink`; the links of the hosts have no limits.
 
 ## Run
 
@@ -171,39 +176,22 @@ iperf -c 10.0.0.2 -u -b 20M -t 10 -i 1
 
 Read the **server** report: the column `Lost/Total Datagrams`. At 5 Mbit/s almost nothing is lost; at 20 Mbit/s the server receives about 10 Mbit/s and about **half** of the datagrams are lost. The client does not know: it reports the rate at which it *sent*.
 
-### 7. Switches in cascade: the delay adds up
+### 7. The bottleneck
 
-![Topology of 02-cascade.py](img/cascade.svg)
+![Topology of 02-bottleneck.py](img/bottleneck.svg)
 
 ```bash
-sudo "$CONDA_PREFIX/bin/python" 02-cascade.py
+sudo "$CONDA_PREFIX/bin/python" 02-bottleneck.py
 ```
 
-Four links of 10 ms: measure the RTT (step 3) and the TCP throughput (step 4).
+All links at 100 Mbit/s, except one at 10 Mbit/s. TCP throughput: about **10 Mbit/s**, not 100: the slowest link decides. Try `bw=50` and `bw=2` on the line `# the bottleneck`, then all at 100. With all the links at the same speed, the chain is as fast as one link: the delays add up (see *Background*), the bandwidths do not.
 
-| Links of 10 ms | Predicted RTT | Measured RTT | TCP throughput |
-|---|---|---|---|
-| 1 (`01-chain.py`) | 20 ms | | |
-| 4 (`02-cascade.py`) | 80 ms | | |
+### 8. Two flows share the bottleneck
 
-The RTT grows with the number of links; the throughput stays at about 10 Mbit/s: every link is a 10 Mbit/s link, and a chain of them is as fast as one of them. Try: remove `s5` and its links, or add `s6`.
-
-### 8. The bottleneck
-
-![Topology of 03-bottleneck.py](img/bottleneck.svg)
+![Topology of 03-two-senders.py](img/two_senders.svg)
 
 ```bash
-sudo "$CONDA_PREFIX/bin/python" 03-bottleneck.py
-```
-
-All links at 100 Mbit/s, except one at 10 Mbit/s. TCP throughput: about **10 Mbit/s**, not 100: the slowest link decides. Try `bw=50` and `bw=2` on the line `# the bottleneck`, then all at 100.
-
-### 9. Two flows share the bottleneck
-
-![Topology of 04-two-senders.py](img/two_senders.svg)
-
-```bash
-sudo "$CONDA_PREFIX/bin/python" 04-two-senders.py
+sudo "$CONDA_PREFIX/bin/python" 03-two-senders.py
 ```
 
 One iperf server serves one client at a time: with a single server, the second client would wait until the first one ends. So `h2` runs **two servers, on two ports**, each in its own terminal, and each client talks to its own port. Five terminals:
@@ -233,6 +221,153 @@ iperf -c 10.0.0.2 -p 5002 -t 20 -i 1      # terminal 5 (h3)
 ```
 
 While both run, each gets about **half** of the 10 Mbit/s, and the sum stays at about 10 Mbit/s. If one starts a few seconds later, look at its first lines: the other one slows down to make room. TCP shares the bottleneck among the flows; not exactly half and half, but close.
+
+## Part 2: the congestion window and the queue
+
+### 9. The client and the server of lab 09 inside the hosts
+
+`tcp_server.py` and `cwnd_client.py` of [09_CONGESTION_CTL](../../09_CONGESTION_CTL/) work in Containernet too: the server listens on all the addresses (`0.0.0.0`), the client takes the address of the server with `--ip` (default `127.0.0.1`, the loopback of lab 09).
+
+Inside `sudo mnexec ... bash` the command `python` does not exist: `sudo` replaces the `PATH`, and conda is not in it (`Command 'python' not found`). Two ways out, from a terminal where you ran `conda activate cn`:
+
+```bash
+cd ../../09_CONGESTION_CTL
+
+# a) run the program directly, with the python of the env
+sudo mnexec -a $(pgrep -f "mininet:h2$") "$CONDA_PREFIX/bin/python" tcp_server.py
+sudo mnexec -a $(pgrep -f "mininet:h1$") "$CONDA_PREFIX/bin/python" cwnd_client.py --cc reno --time 60 --out reno.csv --ip 10.0.0.2
+
+# b) enter the host keeping your PATH: then 'python' works as usual
+sudo mnexec -a $(pgrep -f "mininet:h1$") env PATH="$PATH" bash
+```
+
+`$CONDA_PREFIX` and `$PATH` are expanded by your shell **before** `sudo` starts. Then the plots as a normal user, outside the hosts:
+
+```bash
+python plot_cwnd.py reno.csv
+python plot_thr.py  reno.csv --link 10       # the bandwidth of the link, Mbit/s
+python plot_rtt.py  reno.csv --delay 20      # the RTT without queue, ms
+```
+
+Do not run `emulate_channel.sh` here: it works on the loopback, while here the `TCLink` makes bandwidth and delay.
+
+**The BDP of this network.** Bandwidth × RTT without queue: 10 Mbit/s × 20 ms = 200 kbit = 25 KB. A segment of `cwnd_client.py` carries 1000 bytes of data and takes **1066 bytes** on the link (1000 + 12 Timestamps option + 20 TCP + 20 IP + 14 Ethernet): BDP ≈ **23 segments**. When `cwnd` is above the BDP, the link is already full and the rest waits in the queue:
+
+```
+cwnd = BDP (segments "on the cable") + packets in the queue
+```
+
+### 10. `01-chain.py`: a queue of 1000 packets (bufferbloat)
+
+`TCLink` without `max_queue_size` leaves the default of netem: a queue of **1000 packets**. Reno, 200 s on `01-chain.py`:
+
+![cwnd of Reno with a queue of 1000 packets](img/bufferbloat_cwnd.svg)
+
+![RTT of Reno with a queue of 1000 packets](img/bufferbloat_rtt.svg)
+
+- **0–7 s, slow start**: `cwnd` up to ~8000. It grows linearly, not exponentially: one segment more per ACK, and the ACKs come back at the speed of the bottleneck.
+- **7–22 s**: the queue overflows, but the sender knows it seconds later (RTT up to ~3.4 s): a burst of losses, and `cwnd` is cut several times, 8000 → 4000 → 2000 → 1000.
+- **22–200 s, congestion avoidance**: +1 segment per RTT, with an RTT of ~1 s: `cwnd` goes from ~1000 to ~1190 in 3 minutes.
+- Throughput ~9.4 Mbit/s all the time: the huge queue does not give more bandwidth, only **delay**.
+
+This is not a bug of the emulator: it is **bufferbloat**, seen on real home routers and modems with big buffers. A loss-based TCP (Reno, Cubic) fills any buffer in front of the bottleneck. Try: while the client runs, `ping 10.0.0.2` from another shell of `h1`: about 1 s instead of 20 ms, the video call that freezes while someone uploads a file. The real fix is an AQM (Active Queue Management) such as `fq_codel`, which drops packets when they stay in the queue too long, not when the queue is full.
+
+### 11. `04-chain-queue.py`: a queue of 50 packets, and TSO/GSO
+
+`04-chain-queue.py` adds `max_queue_size=50` to the link `s1`–`s2`. Run it as in step 9.
+
+The first time we ran it, `cwnd` went up to ~105, more than the 23 + 50 = 73 the network should hold. The reason is **TSO/GSO** (TCP / Generic Segmentation Offload): the kernel builds big packets with several segments inside, and cuts them into segments as late as possible. The queue counts *packets*: with offload on, the queue of 50 held ~97 KB, ~1.8 segments per packet. With offload off, one packet = one segment (53 300 bytes = 50 × 1066):
+
+![cwnd of Reno, queue of 50: offload on, then off](img/tso_cwnd.svg)
+
+The two runs are one after the other: on the left offload on (`cwnd` 50–105), on the right off (`cwnd` 17–62), same throughput (~9.4 Mbit/s). `04-chain-queue.py` now turns it off with `ethtool -K <interface> tso off gso off`, as `emulate_channel.sh` does on the loopback in lab 09.
+
+- What TSO/GSO are: [Segmentation Offloads](https://docs.kernel.org/networking/segmentation-offloads.html) (kernel documentation).
+- The command: `man ethtool` (option `-K`); the current state: `ethtool -k <interface>`.
+
+With offload off, the peak is 62, not 73: the next step explains the 11 missing places.
+
+### 12. `05-chain-experiment.py`: the experiment in one script, and the queue
+
+![Topology of 05-chain-experiment.py](img/chain_split.svg)
+
+```bash
+sudo "$CONDA_PREFIX/bin/python" 05-chain-experiment.py
+```
+
+No `mnexec` and no extra terminals: `h2.cmd(...)` and `h1.cmd(...)` run the commands in the shell of the host, inside its namespace. The server starts in the background (`&`), the client runs for 30 s, then the script stops the server and the network. The output is `cubic.csv` and `server.log` in this folder. In the hosts it uses `sys.executable`, the python that runs the script (the one of the env): plain `python` would not be found.
+
+**Why the delay is on another link.** netem makes the delay as a **waiting room on the output interface**: every packet stays in the qdisc for 10 ms. With delay and queue in the same netem (`TCLink(bw=10, delay='10ms', max_queue_size=50)`), the packets "in the delay" take places of the queue: 10 Mbit/s × 10 ms ≈ **12 packets**. Of the 50 places, only ~38 are queue: 23 + 38 ≈ 61, the peak of step 11. With `max_queue_size=10` on the same link nothing would be left for the queue.
+
+In a real network the packets that propagate are on the cable, not in the buffer of the router: this is only an **artifact of the emulated delay**. With a queue of 1000 you do not see it (12 out of 1000); with a small queue it is everything. In `05` the delay is on `h1`–`s1` (no bandwidth limit: no queue ever forms there) and the queue on `s1`–`s2`: `max_queue_size` is the queue, nothing else.
+
+**The queue is part of the experiment.** After a loss `cwnd` goes from BDP + queue to β × (BDP + queue); the link stays full only if this is still ≥ BDP:
+
+```
+queue >= BDP x (1 - beta) / beta
+```
+
+| | β | minimum queue | with BDP = 23 |
+|---|---|---|---|
+| Reno | 0.5 | queue ≥ BDP | 23 |
+| Cubic | 0.7 | queue ≥ 0.43 × BDP | 10 |
+
+Predict, then measure: change `max_queue_size` (1, 5, 10, 23, 50) and `--cc` (`cubic`, `reno`).
+
+| Queue | Cubic | Reno |
+|---|---|---|
+| 1 | | |
+| 5 | | |
+| 10 | | |
+| 23 | | |
+| 50 | | |
+
+What we measured:
+
+- **queue 10, Cubic**: 9.35 Mbit/s, `cwnd` 23–34, RTT 20.5–29 ms. After every loss `cwnd` falls exactly to the BDP and never below: 10 is the minimum queue for Cubic.
+- **queue 1, Cubic**: 0.96 Mbit/s, `cwnd` 2–6. TCP sends **bursts** of 2–3 segments (one ACK every two segments, plus the growth of `cwnd`), and the link of `h1` is much faster than 10 Mbit/s: a burst arrives at `s1` at once, and one place cannot hold it. A real router with a buffer of 1 packet does the same.
+- Smaller queue than the minimum: lower throughput. Bigger: same throughput, higher RTT.
+
+**BBR**: `--cc bbr` works if the kernel has the module: `sudo modprobe tcp_bbr` once (the kernel is shared by all the hosts). BBR does not slow down on losses: with a small queue, expect a flat `cwnd`, an RTT always at the maximum and continuous losses.
+
+### 13. `BufferLink`: extending Mininet
+
+Moving the delay to another link works for a chain; in a bigger topology the bottleneck link must have **its own propagation delay and its own buffer**, independent, as a real link. `TCLink` cannot: it always puts delay and queue in the same netem.
+
+Mininet is a **Python library**, made to be extended: `TCLink` is only a `Link` whose two interfaces are `TCIntf`, and `TCIntf.config()` is the method that runs the `tc` commands. [buffer_link.py](buffer_link.py) defines a `BufferIntf` that runs other commands, and a `BufferLink` that uses it: three qdiscs in a row on each interface of the link.
+
+![qdiscs of TCLink and of BufferLink](img/buffer_link.svg)
+
+| qdisc | role | drops? |
+|---|---|---|
+| `netem delay 10ms limit 100000` | the cable: holds each packet for the delay | never |
+| `pfifo limit 10` | the buffer of the output port of the switch | yes, when full |
+| `tbf rate 10mbit` | the line: sends at 10 Mbit/s | no |
+
+In the script it is one line:
+
+```python
+from buffer_link import BufferLink
+net.addLink(s1, s2, cls=BufferLink, bw=10, delay='10ms', buffer=10)
+```
+
+`buffer` has nothing to do with `max_queue_size`: it is the buffer of each output port of the link (`s1-eth2` towards `s2`, `s2-eth1` towards `s1`). Do not pass `max_queue_size` to a `BufferLink`.
+
+![Topology of 06-chain-buffer.py](img/chain_buffer.svg)
+
+```bash
+sudo "$CONDA_PREFIX/bin/python" 06-chain-buffer.py
+```
+
+Same experiment as `05`, same result: 9.32 Mbit/s, `cwnd` 23–34, RTT 20.7–29 ms.
+
+![cwnd of Cubic with a BufferLink, buffer of 10 packets](img/buffer10_cwnd.svg)
+
+While it runs, `tc -s qdisc show dev s1-eth2` (from your machine: the switches are not in a namespace) shows the separation: netem holds ~21 packets, of which ~9 in the `pfifo` and ~12 in the delay; the drops are counted only in the `pfifo`.
+
+> **When you need it.** Not always. `TCLink` is fine when you measure RTT and throughput with ping and iperf (steps 1–8), and when the queue is big compared to bandwidth × delay of the link (1000 places against 12). `BufferLink` matters when the **size of the buffer is what you study** and it is small, or when bandwidth × delay is large: at 100 Mbit/s and 50 ms about 590 packets are "in the delay", and even the default queue of 1000 is no longer what it says.
+
+> **Final test.** A `BufferLink` may already be the default configuration of an exercise of the final test. Read `cls=BufferLink, bw=..., delay=..., buffer=N` as: a link with that bandwidth, that propagation delay, and an output buffer of N packets per direction.
 
 ### Clean up
 
