@@ -56,8 +56,10 @@ h2.cmd(PYTHON + ' -u ' + LAB09 + '/tcp_server.py > server.log 2>&1 &')
 time.sleep(1)                    # give the server time to start listening
 
 # 2. Client on h1: h1.cmd() waits until the client ends (30 s)
-print('*** cwnd_client.py running for 30 s, samples in cubic_buffer.csv')
-h1.cmd(PYTHON + ' ' + LAB09 + '/cwnd_client.py --cc cubic --time 30 --out cubic_buffer.csv --ip 10.0.0.2 > /dev/null')
+l4_cc="reno"
+print(f'*** cwnd_client.py running for 30 s, samples in {l4_cc}_buffer.csv')
+
+h1.cmd(PYTHON + ' ' + LAB09 + f'/cwnd_client.py --cc {l4_cc} --time 30 --out {l4_cc}_buffer.csv --ip 10.0.0.2 > /dev/null')
 
 # 3. Stop the server (%1 = first background job of the shell of h2),
 #    after 1 s: the time to print the bytes received
