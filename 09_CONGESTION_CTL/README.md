@@ -17,7 +17,7 @@ RTT ≈ 100 ms.
 | `emulate_channel.sh` | **the channel** (Linux): link speed, delay, loss, queue; `start`, `show`, `stop` |
 | `tcp_server.py` | receives everything on port 12000, from many clients at the same time |
 | `cwnd_client.py` | sends for `--time` seconds; every `--every` seconds prints and saves `time,cwnd,ssthresh,rtt,bytes` |
-| `plot_cwnd.py` | draws the `cwnd` of one or more CSV files in `--out` (default `cwnd.png`; also `.svg`, `.pdf`), on the real (absolute) time |
+| `plot_cwnd.py` | draws the `cwnd` of one or more CSV files in `--out` (default `cwnd.png`; also `.svg`, `.pdf`), on the real (absolute) time; `--link 10 --delay 100` also draws the BDP (in segments), adding `--queue 50` also BDP + queue |
 | `plot_rtt.py` | draws the **RTT** (ms) of one or more CSV files in `--out` (default `rtt.png`), on the real time; `--delay 100` also draws the cable delay |
 | `plot_thr.py` | draws the **throughput** (Mbit/s) of one or more CSV files in `--out` (default `thr.png`), on the real (absolute) time; `--link 10` also draws the link capacity (Mbit/s) |
 

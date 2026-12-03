@@ -65,4 +65,4 @@ print(h2.cmd('cat server.log'))
 net.stop()
 
 # Then, as a normal user (conda activate cn):
-#   python ../../09_CONGESTION_CTL/plot_cwnd.py cubic.csv
+#   python ../../09_CONGESTION_CTL/plot_cwnd.py cubic.csv --link 10 --delay 20 --queue 10

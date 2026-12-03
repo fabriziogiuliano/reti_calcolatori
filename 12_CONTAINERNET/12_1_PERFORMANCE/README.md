@@ -228,14 +228,20 @@ While both run, each gets about **half** of the 10 Mbit/s, and the sum stays at 
 
 `tcp_server.py` and `cwnd_client.py` of [09_CONGESTION_CTL](../../09_CONGESTION_CTL/) work in Containernet too: the server listens on all the addresses (`0.0.0.0`), the client takes the address of the server with `--ip` (default `127.0.0.1`, the loopback of lab 09).
 
-Inside `sudo mnexec ... bash` the command `python` does not exist: `sudo` replaces the `PATH`, and conda is not in it (`Command 'python' not found`). Two ways out, from a terminal where you ran `conda activate cn`:
+**First the network**, in terminal 1, from this folder, as in step 1:
+
+```bash
+sudo "$CONDA_PREFIX/bin/python" 01-chain.py
+```
+
+Then the server in terminal 2 (`h2`) and the client in terminal 3 (`h1`), as in step 2. Inside `sudo mnexec ... bash` the command `python` does not exist: `sudo` replaces the `PATH`, and conda is not in it (`Command 'python' not found`). Two ways out, from terminals where you ran `conda activate cn`:
 
 ```bash
 cd ../../09_CONGESTION_CTL
 
 # a) run the program directly, with the python of the env
-sudo mnexec -a $(pgrep -f "mininet:h2$") "$CONDA_PREFIX/bin/python" tcp_server.py
-sudo mnexec -a $(pgrep -f "mininet:h1$") "$CONDA_PREFIX/bin/python" cwnd_client.py --cc reno --time 60 --out reno.csv --ip 10.0.0.2
+sudo mnexec -a $(pgrep -f "mininet:h2$") "$CONDA_PREFIX/bin/python" tcp_server.py      # terminal 2
+sudo mnexec -a $(pgrep -f "mininet:h1$") "$CONDA_PREFIX/bin/python" cwnd_client.py --cc reno --time 60 --out reno.csv --ip 10.0.0.2      # terminal 3
 
 # b) enter the host keeping your PATH: then 'python' works as usual
 sudo mnexec -a $(pgrep -f "mininet:h1$") env PATH="$PATH" bash
@@ -244,10 +250,12 @@ sudo mnexec -a $(pgrep -f "mininet:h1$") env PATH="$PATH" bash
 `$CONDA_PREFIX` and `$PATH` are expanded by your shell **before** `sudo` starts. Then the plots as a normal user, outside the hosts:
 
 ```bash
-python plot_cwnd.py reno.csv
+python plot_cwnd.py reno.csv --link 10 --delay 20    # draws the BDP
 python plot_thr.py  reno.csv --link 10       # the bandwidth of the link, Mbit/s
 python plot_rtt.py  reno.csv --delay 20      # the RTT without queue, ms
 ```
+
+`plot_cwnd.py` computes the BDP from `--link` and `--delay` (below) and draws it as a solid line. With `--queue N` (packets of the queue) it also draws a dashed line at **BDP + N**, the most the network can hold: above it the queue overflows. Give the queue of the script you ran, and change it together with `max_queue_size` or `buffer`.
 
 Do not run `emulate_channel.sh` here: it works on the loopback, while here the `TCLink` makes bandwidth and delay.
 
@@ -269,6 +277,7 @@ cwnd = BDP (segments "on the cable") + packets in the queue
 - **7–22 s**: the queue overflows, but the sender knows it seconds later (RTT up to ~3.4 s): a burst of losses, and `cwnd` is cut several times, 8000 → 4000 → 2000 → 1000.
 - **22–200 s, congestion avoidance**: +1 segment per RTT, with an RTT of ~1 s: `cwnd` goes from ~1000 to ~1190 in 3 minutes.
 - Throughput ~9.4 Mbit/s all the time: the huge queue does not give more bandwidth, only **delay**.
+- The lines (`--link 10 --delay 20 --queue 1000`): the BDP is almost on the axis, and `cwnd` goes well above BDP + 1000, at the peak and in the last minutes, without losses. A queue of 1000 packets holds more than 1000 segments: the reason is in the next step.
 
 This is not a bug of the emulator: it is **bufferbloat**, seen on real home routers and modems with big buffers. A loss-based TCP (Reno, Cubic) fills any buffer in front of the bottleneck. Try: while the client runs, `ping 10.0.0.2` from another shell of `h1`: about 1 s instead of 20 ms, the video call that freezes while someone uploads a file. The real fix is an AQM (Active Queue Management) such as `fq_codel`, which drops packets when they stay in the queue too long, not when the queue is full.
 
@@ -280,7 +289,7 @@ The first time we ran it, `cwnd` went up to ~105, more than the 23 + 50 = 73 the
 
 ![cwnd of Reno, queue of 50: offload on, then off](img/tso_cwnd.svg)
 
-The two runs are one after the other: on the left offload on (`cwnd` 50–105), on the right off (`cwnd` 17–62), same throughput (~9.4 Mbit/s). `04-chain-queue.py` now turns it off with `ethtool -K <interface> tso off gso off`, as `emulate_channel.sh` does on the loopback in lab 09.
+The two runs are one after the other: on the left offload on (`cwnd` 50–105), on the right off (`cwnd` 17–62), same throughput (~9.4 Mbit/s). The lines are drawn with `--link 10 --delay 20 --queue 50`: with offload on, `cwnd` goes above BDP + 50, a sign that the queue holds more segments than packets. `04-chain-queue.py` now turns it off with `ethtool -K <interface> tso off gso off`, as `emulate_channel.sh` does on the loopback in lab 09.
 
 - What TSO/GSO are: [Segmentation Offloads](https://docs.kernel.org/networking/segmentation-offloads.html) (kernel documentation).
 - The command: `man ethtool` (option `-K`); the current state: `ethtool -k <interface>`.
@@ -295,7 +304,7 @@ With offload off, the peak is 62, not 73: the next step explains the 11 missing 
 sudo "$CONDA_PREFIX/bin/python" 05-chain-experiment.py
 ```
 
-No `mnexec` and no extra terminals: `h2.cmd(...)` and `h1.cmd(...)` run the commands in the shell of the host, inside its namespace. The server starts in the background (`&`), the client runs for 30 s, then the script stops the server and the network. The output is `cubic.csv` and `server.log` in this folder. In the hosts it uses `sys.executable`, the python that runs the script (the one of the env): plain `python` would not be found.
+No `mnexec` and no extra terminals: `h2.cmd(...)` and `h1.cmd(...)` run the commands in the shell of the host, inside its namespace. The server starts in the background (`&`), the client runs for 30 s, then the script stops the server and the network. The output is `cubic.csv` and `server.log` in this folder; the plot: `python ../../09_CONGESTION_CTL/plot_cwnd.py cubic.csv --link 10 --delay 20 --queue 10`. In the hosts it uses `sys.executable`, the python that runs the script (the one of the env): plain `python` would not be found.
 
 **Why the delay is on another link.** netem makes the delay as a **waiting room on the output interface**: every packet stays in the qdisc for 10 ms. With delay and queue in the same netem (`TCLink(bw=10, delay='10ms', max_queue_size=50)`), the packets "in the delay" take places of the queue: 10 Mbit/s × 10 ms ≈ **12 packets**. Of the 50 places, only ~38 are queue: 23 + 38 ≈ 61, the peak of step 11. With `max_queue_size=10` on the same link nothing would be left for the queue.
 
@@ -362,6 +371,8 @@ sudo "$CONDA_PREFIX/bin/python" 06-chain-buffer.py
 Same experiment as `05`, same result: 9.32 Mbit/s, `cwnd` 23–34, RTT 20.7–29 ms.
 
 ![cwnd of Cubic with a BufferLink, buffer of 10 packets](img/buffer10_cwnd.svg)
+
+`cwnd` swings between the two lines: up to BDP + buffer (33.5, the buffer overflows: loss), down to the BDP (23.5, 0.7 × 34 after the loss). It never goes below the BDP: the link is always full.
 
 While it runs, `tc -s qdisc show dev s1-eth2` (from your machine: the switches are not in a namespace) shows the separation: netem holds ~21 packets, of which ~9 in the `pfifo` and ~12 in the delay; the drops are counted only in the `pfifo`.
 
