@@ -349,7 +349,7 @@ Mininet is a **Python library**, made to be extended: `TCLink` is only a `Link` 
 
 | qdisc | role | drops? |
 |---|---|---|
-| `netem delay 10ms limit 100000` | the cable: holds each packet for the delay | never |
+| `netem delay 10ms loss 0% limit 100000` | the cable: holds each packet for the delay | only at random, with `loss=` |
 | `pfifo limit 10` | the buffer of the output port of the switch | yes, when full |
 | `tbf rate 10mbit` | the line: sends at 10 Mbit/s | no |
 
@@ -359,6 +359,8 @@ In the script it is one line:
 from buffer_link import BufferLink
 net.addLink(s1, s2, cls=BufferLink, bw=10, delay='10ms', buffer=10)
 ```
+
+`loss=1` adds 1% of random loss on the cable, as in a `TCLink` (each direction): with `buffer` you get two kinds of loss, the random one (`netem`) and the one of the full buffer (`pfifo`), counted apart by `tc -s qdisc`.
 
 `buffer` has nothing to do with `max_queue_size`: it is the buffer of each output port of the link (`s1-eth2` towards `s2`, `s2-eth1` towards `s1`). Do not pass `max_queue_size` to a `BufferLink`.
 

@@ -34,7 +34,7 @@
   <rect x="120" y="225" width="160" height="64" rx="6" fill="#f2f4f6" stroke="#4a5866" stroke-width="2"/>
   <text x="200" y="246" text-anchor="middle" font-size="13" font-weight="bold" fill="#4a5866">netem</text>
   <text x="200" y="262" text-anchor="middle" font-size="11" fill="#1f2a33">delay 10 ms, limit 100000</text>
-  <text x="200" y="278" text-anchor="middle" font-size="10" fill="#4a5866">the cable: never drops</text>
+  <text x="200" y="278" text-anchor="middle" font-size="10" fill="#4a5866">the cable: only random loss</text>
   <line x1="280" y1="257" x2="318" y2="257" stroke="#4a5866" stroke-width="2" marker-end="url(#ar)"/>
   <rect x="320" y="225" width="150" height="64" rx="6" fill="#fff4e0" stroke="#d68910" stroke-width="2"/>
   <text x="395" y="246" text-anchor="middle" font-size="13" font-weight="bold" fill="#d68910">pfifo</text>

@@ -16,7 +16,8 @@ RTT ≈ 100 ms.
 |---|---|
 | `emulate_channel.sh` | **the channel** (Linux): link speed, delay, loss, queue; `start`, `show`, `stop` |
 | `tcp_server.py` | receives everything on port 12000, from many clients at the same time |
-| `cwnd_client.py` | sends for `--time` seconds; every `--every` seconds prints and saves `time,cwnd,ssthresh,rtt,bytes` |
+| `cwnd_client.py` | sends for `--time` seconds; every `--every` seconds prints and saves `time,cwnd,ssthresh,rtt,bytes,retrans,state`: `retrans` = total retransmitted segments, `state` = TCP state (Linux only): `Open`, `Disorder` (duplicate ACKs seen), `Recovery` (fast retransmit), `Loss` (timeout), `CWR` |
+| `cwnd_probe.py` | (Linux, sudo) **one line per ACK** of one connection, from the kernel tracepoint `tcp_probe`: `time,cwnd,ssthresh,rtt,bytes,inflight,dupacks`; `--port` = local port of the client (0 = every client) |
 | `plot_cwnd.py` | draws the `cwnd` of one or more CSV files in `--out` (default `cwnd.png`; also `.svg`, `.pdf`), on the real (absolute) time; `--link 10 --delay 100` also draws the BDP (in segments), adding `--queue 50` also BDP + queue |
 | `plot_rtt.py` | draws the **RTT** (ms) of one or more CSV files in `--out` (default `rtt.png`), on the real time; `--delay 100` also draws the cable delay |
 | `plot_thr.py` | draws the **throughput** (Mbit/s) of one or more CSV files in `--out` (default `thr.png`), on the real (absolute) time; `--link 10` also draws the link capacity (Mbit/s) |
@@ -330,6 +331,24 @@ Real run, **medium queue** (350 packets ≈ 3 BDP), 180 s:
 > **Beware of the transient.** Stop this run at 30 s and you read "Cubic takes ≈ 80 %, the model is wrong"; at 180 s it is ≈ half each. Nothing changed in the network, only **when** we looked. Plot the throughput over time, and average only where it has stopped moving.
 
 **Step 6.** Back to the default channel: `./emulate_channel.sh start`.
+
+---
+
+## 7. ACK by ACK (optional, Linux)
+
+`cwnd_client.py` reads `cwnd` every 50 ms: it sees the shape over many RTTs, not what happens inside one loss. If the sawtooth is short (small RTT, small queue) several cycles fall between two samples and the plot is noise. `cwnd_probe.py` asks the **kernel** to write a line at **every ACK** the client receives (tracepoint `tcp:tcp_probe`).
+
+**Step 1.** In the client terminal start `cwnd_client.py --cc reno --time 40 --out reno.csv` and read its `local port:` (e.g. 45678).
+
+**Step 2.** In another terminal start `sudo python cwnd_probe.py --port 45678 --time 20 --out reno_probe.csv`. It prints one summary line per second; the file gets thousands of lines.
+
+**Step 3.** Start `plot_cwnd.py reno_probe.csv reno.csv --out probe.png`: the two curves line up (absolute time), the probe has every step.
+
+New columns:
+- `inflight`: segments sent and not yet acked (`snd_nxt - snd_una`).
+- `dupacks`: duplicate ACKs since the start (ACKs that did not move `snd_una`). At a loss you see it grow (the textbook says 3; Linux with SACK/RACK may react a bit earlier or later), then `cwnd` drops: **fast retransmit**.
+
+> `ssthresh` here is what the kernel gives to the tracepoint: outside of a recovery it is max(`ssthresh`, ¾ `cwnd`), so it follows `cwnd` more than in `cwnd_client.py`. The values of a line are those **before** the kernel handles that ACK.
 
 ---
 

@@ -37,6 +37,7 @@ s2 = net.addSwitch('s2', cls=OVSBridge)
 #   cubic (beta 0.7): buffer >= 10
 # Smaller buffer: lower throughput. Bigger buffer: same throughput, higher RTT.
 # Buffer of 1: TCP sends bursts of 2-3 segments, the buffer cannot hold them.
+# Add loss=1 for 1% random loss on the cable (as in a TCLink), besides the losses of the buffer.
 net.addLink(h1, s1)
 net.addLink(s1, s2, cls=BufferLink, bw=10, delay='10ms', buffer=10)   # 10 Mbit/s, 10 ms each way (RTT 20 ms), buffer of 10 packets
 net.addLink(s2, h2)
@@ -47,7 +48,7 @@ net.start()
 h1.cmd('ethtool -K h1-eth0 tso off gso off')
 h2.cmd('ethtool -K h2-eth0 tso off gso off')
 
-# the three qdiscs of the BufferLink: netem (delay), tbf (rate), pfifo (buffer)
+# the three qdiscs of the BufferLink: netem (delay, loss), tbf (rate), pfifo (buffer)
 print(s1.cmd('tc qdisc show dev s1-eth2'))
 
 # 1. Server on h2, in the background (&): its output goes to server.log
