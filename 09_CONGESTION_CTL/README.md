@@ -17,10 +17,11 @@ RTT ≈ 100 ms.
 | `emulate_channel.sh` | **the channel** (Linux): link speed, delay, loss, queue; `start`, `show`, `stop` |
 | `tcp_server.py` | receives everything on port 12000, from many clients at the same time |
 | `cwnd_client.py` | sends for `--time` seconds; every `--every` seconds prints and saves `time,cwnd,ssthresh,rtt,bytes,retrans,state`: `retrans` = total retransmitted segments, `state` = TCP state (Linux only): `Open`, `Disorder` (duplicate ACKs seen), `Recovery` (fast retransmit), `Loss` (timeout), `CWR` |
-| `cwnd_probe.py` | (Linux, sudo) **one line per ACK** of one connection, from the kernel tracepoint `tcp_probe`: `time,cwnd,ssthresh,rtt,bytes,inflight,dupacks`; `--port` = local port of the client (0 = every client) |
+| `cwnd_probe.py` | (Linux, sudo) a client like `cwnd_client.py`, but it saves **one line per ACK**, from the kernel tracepoint `tcp_probe`: `time,cwnd,ssthresh,rtt,bytes,inflight,dupacks` |
 | `plot_cwnd.py` | draws the `cwnd` of one or more CSV files in `--out` (default `cwnd.png`; also `.svg`, `.pdf`), on the real (absolute) time; `--link 10 --delay 100` also draws the BDP (in segments), adding `--queue 50` also BDP + queue |
 | `plot_rtt.py` | draws the **RTT** (ms) of one or more CSV files in `--out` (default `rtt.png`), on the real time; `--delay 100` also draws the cable delay |
 | `plot_thr.py` | draws the **throughput** (Mbit/s) of one or more CSV files in `--out` (default `thr.png`), on the real (absolute) time; `--link 10` also draws the link capacity (Mbit/s) |
+| `plot_all.py` | draws **cwnd and RTT** of one or more CSV files: `OUT_link<L>_rtt<R>_cwnd.png`, `..._rtt.png` and `..._all.png` (the two one above the other, same time axis; `link`/`rtt` only when given); `--out` = start of the names (default: the first CSV); `--link`, `--rtt` (RTT with the queue empty, in ms: in Mininet 2 × the `delay` of the links, which is one way), `--queue`; it also prints min/median/max RTT and max cwnd |
 
 | Option | What it does (default) |
 |---|---|
@@ -336,19 +337,17 @@ Real run, **medium queue** (350 packets ≈ 3 BDP), 180 s:
 
 ## 7. ACK by ACK (optional, Linux)
 
-`cwnd_client.py` reads `cwnd` every 50 ms: it sees the shape over many RTTs, not what happens inside one loss. If the sawtooth is short (small RTT, small queue) several cycles fall between two samples and the plot is noise. `cwnd_probe.py` asks the **kernel** to write a line at **every ACK** the client receives (tracepoint `tcp:tcp_probe`).
+`cwnd_client.py` reads `cwnd` every 50 ms: it sees the shape over many RTTs, not what happens inside one loss. If the sawtooth is short (small RTT, small queue) several cycles fall between two samples and the plot is noise. `cwnd_probe.py` is the same client (it sends to `tcp_server.py`), but it asks the **kernel** to write a line at **every ACK** its socket receives (tracepoint `tcp:tcp_probe`). `cwnd` changes only when an ACK arrives (or at a timeout, seen at the next ACK): no change is lost.
 
-**Step 1.** In the client terminal start `cwnd_client.py --cc reno --time 40 --out reno.csv` and read its `local port:` (e.g. 45678).
+**Step 1.** With the emulator and `tcp_server.py` running, start `sudo "$CONDA_PREFIX/bin/python" cwnd_probe.py --cc reno --time 20 --out reno_probe.csv`. It prints how many ACKs it has recorded, once per second; the file gets thousands of lines.
 
-**Step 2.** In another terminal start `sudo python cwnd_probe.py --port 45678 --time 20 --out reno_probe.csv`. It prints one summary line per second; the file gets thousands of lines.
-
-**Step 3.** Start `plot_cwnd.py reno_probe.csv reno.csv --out probe.png`: the two curves line up (absolute time), the probe has every step.
+**Step 2.** Start `plot_cwnd.py reno_probe.csv --out probe.png`: every step of `cwnd` is there. Compare with `reno.csv` of exercise 2.
 
 New columns:
 - `inflight`: segments sent and not yet acked (`snd_nxt - snd_una`).
 - `dupacks`: duplicate ACKs since the start (ACKs that did not move `snd_una`). At a loss you see it grow (the textbook says 3; Linux with SACK/RACK may react a bit earlier or later), then `cwnd` drops: **fast retransmit**.
 
-> `ssthresh` here is what the kernel gives to the tracepoint: outside of a recovery it is max(`ssthresh`, ¾ `cwnd`), so it follows `cwnd` more than in `cwnd_client.py`. The values of a line are those **before** the kernel handles that ACK.
+> `ssthresh` here is what the kernel gives to the tracepoint: outside of a recovery it is max(`ssthresh`, ¾ `cwnd`), so it follows `cwnd` more than in `cwnd_client.py`. The values of a line are those **before** the kernel handles that ACK: its effect is in the next line. Run one `cwnd_probe.py` at a time, and with the emulator: on the bare loopback there are hundreds of thousands of ACKs per second, and the kernel may drop some lines.
 
 ---
 

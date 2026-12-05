@@ -4,7 +4,7 @@ Kurose & Ross: Ch. 1, Sec. 1.4 (delay, loss, throughput); Ch. 3, Sec. 3.7 (TCP c
 
 Small networks of hosts and switches, with links of known bandwidth and delay. You measure them with two tools: **ping** (delay and loss) and **iperf** (throughput). The switches are the ones that work on their own (`OVSBridge`, seen at the end of [12_0_INSTALL](../12_0_INSTALL)): here we do not look inside them. To change the network you **edit the scripts by hand**.
 
-In the second part (steps 9–13) the same network runs the TCP client and server of [09_CONGESTION_CTL](../../09_CONGESTION_CTL/): you look at the congestion window over real links, at the **queue** of the bottleneck, and at how to emulate the buffer of a router correctly.
+In the second part (steps 9–15) the same network runs the TCP client and server of [09_CONGESTION_CTL](../../09_CONGESTION_CTL/): you look at the congestion window over real links, at the **queue** of the bottleneck, and at how to emulate the buffer of a router correctly. Step 14 closes the reasoning: how big the buffer of a router must be, for Reno, Cubic and BBR; step 15 lists what goes wrong when the theory meets a real (emulated) network.
 
 Containernet must be installed as in [12_0_INSTALL](../12_0_INSTALL).
 
@@ -50,8 +50,11 @@ These are the commands of **iperf 2** (`iperf --version`), not iperf3. If it is 
 | `03-two-senders.py` | `h1` and `h3` send to `h2` through the same 10 Mbit/s link |
 | `04-chain-queue.py` | as `01-chain.py`, with a queue of 50 packets and TSO/GSO off |
 | `05-chain-experiment.py` | delay on `h1`–`s1`, 10 Mbit/s and a queue of 10 on `s1`–`s2`; runs the TCP experiment by itself |
-| `06-chain-buffer.py` | as `05`, with a `BufferLink`: delay and buffer on the same link |
+| `06-chain-buffer.py` | `h1 – s1 – s2 – h2` with a `BufferLink`: delay and buffer on the same link; the buffer is computed from the TCP you choose (step 14) |
 | `buffer_link.py` | the `BufferLink`: our extension of Mininet (step 13) |
+| `cwnd_probe.py` | TCP client: logs `cwnd` and RTT at **every ACK** (kernel tracepoint `tcp_probe`, needs root) |
+| `tcp_server.py` | TCP server: receives everything, prints the bytes received |
+| `plot_all.py` | plots `cwnd` and RTT of the CSV files; link, RTT and queue are read from the file name |
 
 In `01`–`04` only the links between switches are `TCLink`; the links of the hosts have no limits.
 
@@ -364,13 +367,7 @@ net.addLink(s1, s2, cls=BufferLink, bw=10, delay='10ms', buffer=10)
 
 `buffer` has nothing to do with `max_queue_size`: it is the buffer of each output port of the link (`s1-eth2` towards `s2`, `s2-eth1` towards `s1`). Do not pass `max_queue_size` to a `BufferLink`.
 
-![Topology of 06-chain-buffer.py](img/chain_buffer.svg)
-
-```bash
-sudo "$CONDA_PREFIX/bin/python" 06-chain-buffer.py
-```
-
-Same experiment as `05`, same result: 9.32 Mbit/s, `cwnd` 23–34, RTT 20.7–29 ms.
+**Check.** The experiment of `05` (Cubic, 10 Mbit/s, 10 ms each way, buffer of 10) with a `BufferLink` gives the same result: 9.32 Mbit/s, `cwnd` 23–34, RTT 20.7–29 ms.
 
 ![cwnd of Cubic with a BufferLink, buffer of 10 packets](img/buffer10_cwnd.svg)
 
@@ -380,7 +377,134 @@ While it runs, `tc -s qdisc show dev s1-eth2` (from your machine: the switches a
 
 > **When you need it.** Not always. `TCLink` is fine when you measure RTT and throughput with ping and iperf (steps 1–8), and when the queue is big compared to bandwidth × delay of the link (1000 places against 12). `BufferLink` matters when the **size of the buffer is what you study** and it is small, or when bandwidth × delay is large: at 100 Mbit/s and 50 ms about 590 packets are "in the delay", and even the default queue of 1000 is no longer what it says.
 
+### 14. `06-chain-buffer.py`: how big must the buffer be?
+
+Steps 10–13 showed the two ways to get it wrong: a **big** buffer (step 10) gives the same throughput and a huge delay; a **small** buffer (step 12, queue 1) loses throughput. Between them there is a best size, and it can be computed.
+
+![Topology of 06-chain-buffer.py](img/chain_buffer_opt.svg)
+
+**1. When is the link full?** Without a queue the sender puts at most `cwnd` segments on the path per RTT: its rate is `cwnd / RTT0`. The link is full when this rate reaches the link capacity C:
+
+```
+cwnd / RTT0 >= C   <=>   cwnd >= C x RTT0 = BDP
+```
+
+`cwnd` above the BDP: the link is full and the rest waits in the buffer. Below: the link is idle part of the time.
+
+**2. The smallest buffer (throughput).** Reno and Cubic grow `cwnd` until the buffer overflows, then multiply it by β:
+
+```
+before the loss:   cwnd = BDP + B            (cable full + buffer full)
+after the loss:    cwnd = beta x (BDP + B)   (the lowest point of the sawtooth)
+link always full:  beta x (BDP + B) >= BDP   =>   B >= BDP x (1 - beta) / beta
+```
+
+**3. The largest buffer (delay).** A full buffer of B packets adds B / C seconds to the RTT:
+
+```
+RTT_max = RTT0 + B / C        with B = BDP:  RTT_max = 2 x RTT0
+```
+
+A buffer bigger than the minimum gives **no more throughput, only delay**: that is bufferbloat (step 10).
+
+**4. One factor per TCP.** The optimal buffer is `factor x BDP`:
+
+| TCP | how it reacts to a full buffer | factor |
+|---|---|---|
+| Reno | loss → `cwnd` × 0.5 | (1 − 0.5) / 0.5 = **1** |
+| Cubic | loss → `cwnd` × 0.7 | (1 − 0.7) / 0.7 = **0.43** |
+| BBR | does not cut `cwnd` at a loss: it sends at the bandwidth it has measured, and probes for more with a **pacing gain** of 1.25 for one RTT (below) | **0.25** |
+
+BBR is a different idea: Reno and Cubic **fill the buffer until it overflows** (the loss is their signal), BBR tries to **keep it empty**. The numbers of BBR are not to learn by heart; the idea is.
+
+**Where the 0.25 comes from.** BBR keeps two estimates: the bandwidth of the bottleneck (the highest delivery rate it has measured) and the minimum RTT (the RTT with an empty buffer); their product is the BDP. It does not send whole windows at once: it **paces** the segments, one every MSS / rate seconds, at
+
+```
+sending rate = pacing gain x estimated bandwidth
+```
+
+To find out if more bandwidth has become free, it repeats a cycle of 8 phases of one RTT each (state ProbeBW), with these pacing gains:
+
+```
+1.25   0.75   1   1   1   1   1   1
+probe  drain  cruise ...
+```
+
+- **1.25** (probe): for one RTT it sends 25% faster than the link. The link still delivers only at its rate, so the extra 0.25 × bandwidth × RTT = **0.25 × BDP** waits in the buffer. If the bandwidth has grown, the delivery rate grows too, and BBR raises its estimate.
+- **0.75** (drain): for one RTT it sends 25% slower: the queue made in the previous phase empties.
+- **1** (cruise): six RTTs at exactly the estimated bandwidth: about one BDP in flight, buffer empty.
+
+So the buffer must hold 0.25 × BDP, once every 8 RTTs. BBR also limits `cwnd` to **2 × BDP** (the cwnd gain), as a safety net: one BDP on the cable, at most about one BDP in the buffer, however big the buffer is. In our run with a buffer of 1000, `cwnd` stayed at ~104 ≈ 2.2 × BDP, while the segments in flight were ~54: the pacing, not `cwnd`, decides how much is sent.
+
+References:
+- [tcp_bbr.c](https://github.com/torvalds/linux/blob/master/net/ipv4/tcp_bbr.c), the BBR of the Linux kernel used here: the array `bbr_pacing_gain` (5/4, 3/4, then six times 1), `CYCLE_LEN 8`, `bbr_cwnd_gain` (2). The comment at the start of the file explains the whole algorithm.
+- [BBR: Congestion-Based Congestion Control](https://queue.acm.org/detail.cfm?id=3022184), Cardwell et al., ACM Queue 2016: the original article, with figures of the probe and drain phases.
+- [draft-ietf-ccwg-bbr](https://datatracker.ietf.org/doc/draft-ietf-ccwg-bbr/), the IETF description of BBR version 3: the phases are organized differently (ProbeBW_UP, DOWN, CRUISE, REFILL), the idea of probing with a gain of 1.25 is the same.
+
+**5. Computed or measured?** The three factors do not have the same weight.
+
+| | Reno, Cubic | BBR |
+|---|---|---|
+| the model | exact: `cwnd` grows to BDP + B, then × β, every time | idealized: it ignores the ACKs that arrive in groups (delayed ACK), the errors of the estimates of bandwidth and RTT, the start of the connection |
+| the optimal buffer | **computed**: the formula is enough | **estimated** with the formula (0.25 × BDP is a lower bound), then **measured** |
+| our runs | buffer 24: `cwnd` 36–71, RTT max 60 ms; buffer 977: RTT max 873 ms. As predicted, to the packet | predicted 12 places, BBR used up to **21** (≈ 0.45 × BDP), with a buffer of 1000 |
+| buffer smaller than the optimum | less throughput: the link empties after each loss | losses, but the same throughput: BBR does not slow down at a loss |
+| buffer bigger than the optimum | **more delay**, in proportion to B: RTT_max = RTT0 + B / C | **nothing changes**: BBR does not use the places it does not need (buffer 1000: RTT 45–55 ms) |
+| the optimum is | a **point** | a **threshold**: above it, any size is the same |
+
+For Reno and Cubic the optimal buffer is computed; for BBR it is estimated and checked, and it matters little, because BBR does not fill the buffer. A wrong guess by excess costs nothing with BBR, and costs delay with Reno and Cubic.
+
+**The script.** The first lines are the experiment:
+
+```python
+l4_cc = "bbr"      # reno, cubic or bbr
+link = 10          # Mbit/s of the bottleneck
+delay = 20         # ms of propagation delay, each way: RTT = 2 x delay
+```
+
+From them it computes the BDP in segments (1066 bytes on the link each: 1000 of data + 66 of headers), chooses `factor` from `l4_cc`, and builds the `BufferLink` with `buffer = round(factor x BDP)`. Then, as in `05`, it starts `tcp_server.py` on `h2` and `cwnd_probe.py` on `h1` for 30 s, and saves the samples in a file whose name says the experiment: `bbr_q12_rtt40_link10.csv` = BBR, buffer 12, RTT 40 ms, link 10 Mbit/s.
+
+```bash
+sudo "$CONDA_PREFIX/bin/python" 06-chain-buffer.py
+python plot_all.py bbr_q12_rtt40_link10.csv        # as a normal user (conda activate cn)
+```
+
+`plot_all.py` reads link, RTT and buffer from the file name and draws `cwnd` (with the lines BDP and BDP + buffer) and the RTT (with the line RTT0), alone and one above the other in `..._all.png`. The **throughput** is in the output of the script: `server.log` prints the bytes received by `h2`, throughput = bytes × 8 / 30 s. It is measured at the receiver, on purpose (step 15).
+
+**Predict, then measure.** With `link = 10`, `delay = 20`: RTT0 = 40 ms, C ≈ 1173 packets/s (0.85 ms each), BDP ≈ 47 segments.
+
+| TCP | buffer | `cwnd` predicted | RTT predicted | measured: `cwnd`, RTT, Mbit/s |
+|---|---|---|---|---|
+| Reno | 47 | 47 – 94 | 40 – 80 ms | |
+| Cubic | 20 | 47 – 67 | 40 – 57 ms | |
+| BBR | 12 | about 47 – 60 | about 40 – 50 ms | |
+
+Then change the buffer by hand, `buffer_seg = round(factor * bdp_seg / 2)` and `round(factor * bdp_seg * 20)`, and answer for each run:
+
+- **Is the link always full?** In the plot of `cwnd`: does it go below the BDP line after a loss? In the plot of the RTT: does it stay flat on RTT0 for a while (empty buffer, idle link)?
+- **Is there bufferbloat?** In the plot of the RTT: does it ever come back to RTT0, or is there a queue that never empties?
+
+Expected: with half the buffer Reno and Cubic lose some throughput, BBR loses packets but not throughput (it does not slow down at a loss); with 20 times the buffer Reno and Cubic fill it (RTT up to 20 times RTT0), BBR does not use it.
+
 > **Final test.** A `BufferLink` may already be the default configuration of an exercise of the final test. Read `cls=BufferLink, bw=..., delay=..., buffer=N` as: a link with that bandwidth, that propagation delay, and an output buffer of N packets per direction.
+
+### 15. From the theory to the practice
+
+The formulas of step 14 are simple; getting the measured numbers to match them was not. Each row is a problem we met while building these steps: the symptom, the cause, and what fixes it. They are the typical traps of every network experiment.
+
+| Problem | Symptom | Cause | Fix |
+|---|---|---|---|
+| **Units** | "optimal" queue of 400: RTT 200–360 ms, a standing queue | 10 Mbit/s × 40 ms = 400 **kbit**, not 400 packets | BDP in packets: 400 000 / (1066 × 8) ≈ 47 |
+| **One-way delay and RTT** | BDP half of the real one | `delay='20ms'` in Mininet is **each way**: RTT = 40 ms | `plot_all.py` and the formulas take the **RTT** |
+| **Delay and queue in one netem** (`TCLink`) | `max_queue_size=47` behaves as a queue of 24: `cwnd` 36–71, below the BDP after each loss, 8.9 instead of 9.3 Mbit/s | the ~23 packets "in the delay" take places of the queue (step 12) | `BufferLink` (step 13), or `max_queue_size` = buffer + C × delay |
+| **TSO/GSO** | queue of 1000: `cwnd` up to 8000, RTT up to 6 s | one "packet" in the queue carries several segments (step 11) | `ethtool -K <interface> tso off gso off` |
+| **Slow start overshoot** | first peak of `cwnd` = **2 ×** (BDP + buffer), then a burst of losses | the sender learns of the loss one RTT later, and in slow start `cwnd` doubles every RTT | not an error: compare with the theory only after the first seconds (Cubic limits it with HyStart: it leaves slow start when the RTT grows) |
+| **Too short a run** | Reno with a big buffer: only one tooth of the sawtooth in 60 s | +1 segment per RTT, and the RTT is ~0.5–0.9 s | longer runs, or a smaller buffer |
+| **Sampling** | `cwnd_client.py` reads `cwnd` every 50 ms: short sawtooth teeth fall between two samples | the kernel changes `cwnd` at every ACK | `cwnd_probe.py`: one line per ACK, from the kernel tracepoint `tcp_probe` |
+| **The tracepoint inside a host** | `cwnd_probe.py`: no `/sys/kernel/tracing/trace_clock` | `mnexec` gives each host its own `/sys`, without the tracing filesystem | `cwnd_probe.py` mounts it (`mount -t tracefs`), only for that host |
+| **Throughput from the ACKs** | at the sender, peaks of 25 Mbit/s on a 10 Mbit/s link, and drops to 0 | after a loss the cumulative ACK stops, then jumps over hundreds of segments at once; iperf at the sender has a similar problem (it counts the bytes written in the socket buffer) | measure at the **receiver** (`server.log`; the `receiver` line of iperf) |
+| **What `tcp_probe` shows** | `ssthresh` grows together with `cwnd` | outside a recovery the tracepoint gives max(`ssthresh`, ¾ `cwnd`); each line has the values **before** that ACK | read `ssthresh` only at the losses |
+| **BBR** | `congestion control 'bbr' not available` | BBR is a kernel module | `06-chain-buffer.py` runs `modprobe tcp_bbr` |
 
 ### Clean up
 

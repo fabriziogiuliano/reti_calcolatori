@@ -15,7 +15,8 @@ s1 = net.addSwitch('s1', cls=OVSBridge)
 s2 = net.addSwitch('s2', cls=OVSBridge)
 
 net.addLink(h1, s1)
-net.addLink(s1, s2, cls=TCLink, bw=10, delay='20ms', max_queue_size=50)   # queue of 50 packets (default: 1000)
+queue_size = round(20e-3*2*10e6/(1066*8))
+net.addLink(s1, s2, cls=TCLink, bw=10, delay='20ms', max_queue_size= queue_size)
 net.addLink(s2, h2)
 
 net.start()
