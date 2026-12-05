@@ -4,7 +4,7 @@ Kurose & Ross: Ch. 1, Sec. 1.4 (delay, loss, throughput); Ch. 3, Sec. 3.7 (TCP c
 
 Small networks of hosts and switches, with links of known bandwidth and delay. You measure them with two tools: **ping** (delay and loss) and **iperf** (throughput). The switches are the ones that work on their own (`OVSBridge`, seen at the end of [12_0_INSTALL](../12_0_INSTALL)): here we do not look inside them. To change the network you **edit the scripts by hand**.
 
-In the second part (steps 9–15) the same network runs the TCP client and server of [09_CONGESTION_CTL](../../09_CONGESTION_CTL/): you look at the congestion window over real links, at the **queue** of the bottleneck, and at how to emulate the buffer of a router correctly. Step 14 closes the reasoning: how big the buffer of a router must be, for Reno, Cubic and BBR; step 15 lists what goes wrong when the theory meets a real (emulated) network.
+In the second part (steps 9–16) the same network runs the TCP client and server of [09_CONGESTION_CTL](../../09_CONGESTION_CTL/): you look at the congestion window over real links, at the **queue** of the bottleneck, and at how to emulate the buffer of a router correctly. Step 14 closes the reasoning: how big the buffer of a router must be, for Reno, Cubic and BBR; step 15 lists what goes wrong when the theory meets a real (emulated) network; step 16 moves to an ultra-high-speed link, 10 Gbit/s.
 
 Containernet must be installed as in [12_0_INSTALL](../12_0_INSTALL).
 
@@ -51,6 +51,7 @@ These are the commands of **iperf 2** (`iperf --version`), not iperf3. If it is 
 | `04-chain-queue.py` | as `01-chain.py`, with a queue of 50 packets and TSO/GSO off |
 | `05-chain-experiment.py` | delay on `h1`–`s1`, 10 Mbit/s and a queue of 10 on `s1`–`s2`; runs the TCP experiment by itself |
 | `06-chain-buffer.py` | `h1 – s1 – s2 – h2` with a `BufferLink`: delay and buffer on the same link; the buffer is computed from the TCP you choose (step 14) |
+| `07-high-speed.py` | `h1 – s1 – s2 – h2` with a `BufferLink` at **10 Gbit/s** and MTU 64000; iperf UDP and TCP, results on the screen (step 16) |
 | `buffer_link.py` | the `BufferLink`: our extension of Mininet (step 13) |
 | `cwnd_probe.py` | TCP client: logs `cwnd` and RTT at **every ACK** (kernel tracepoint `tcp_probe`, needs root) |
 | `tcp_server.py` | TCP server: receives everything, prints the bytes received |
@@ -513,6 +514,35 @@ The formulas of step 14 are simple; getting the measured numbers to match them w
 | **Throughput from the ACKs** | at the sender, peaks of 25 Mbit/s on a 10 Mbit/s link, and drops to 0 | after a loss the cumulative ACK stops, then jumps over hundreds of segments at once; iperf at the sender has a similar problem (it counts the bytes written in the socket buffer) | measure at the **receiver** (`server.log`; the `receiver` line of iperf) |
 | **What `tcp_probe` shows** | `ssthresh` grows together with `cwnd` | outside a recovery the tracepoint gives max(`ssthresh`, ¾ `cwnd`); each line has the values **before** that ACK | read `ssthresh` only at the losses |
 | **BBR** | `congestion control 'bbr' not available` | BBR is a kernel module | `06-chain-buffer.py` runs `modprobe tcp_bbr` |
+
+### 16. `07-high-speed.py`: an ultra-high-speed link
+
+The same chain, still without routers, with a link like the ones of a backbone: **10 Gbit/s**. The script runs the iperf server on `h2` and the iperf client on `h1`, first UDP and then TCP, and prints everything on the screen: no file is saved.
+
+![h1 – s1 – s2 – h2, BufferLink s1–s2 at 10 Gbit/s, 1 ms, buffer 100; MTU 64000](img/chain_high_speed.svg)
+
+```bash
+sudo "$CONDA_PREFIX/bin/python" 07-high-speed.py
+```
+
+**Packets per second, not bytes.** At 10 Gbit/s with packets of 1500 bytes the path must carry 830 000 packets per second: each one is a system call in iperf, a pass in two switches and three qdiscs. The CPU gives up before the link: one iperf flow stops at ~6 Gbit/s. The cure is bigger packets: the MTU is a property of each interface (`ip link set dev ... mtu`), and must be the same along all the path.
+
+| MTU (bytes) | datagram of iperf `-l` | packets/s at 10 Gbit/s | one UDP flow |
+|---|---|---|---|
+| 1500 (Ethernet) | 1472 | ~830 000 | ~6 Gbit/s |
+| 9000 (jumbo frames) | 8972 | ~140 000 | ~8.4 Gbit/s |
+| **64000** (veth: up to 65535) | 63972 | ~19 500 | **10 Gbit/s** |
+
+Real Ethernet cards stop at 9000; they reach 100 Gbit/s because the card itself cuts and glues the segments (TSO, GRO): the CPU sees packets of 64 KB, as here.
+
+What you see (the measurement of a run):
+
+- `ping -M do -s 63972`: one packet of 64000 bytes goes through without fragments; RTT ~2 ms.
+- **UDP**: the client writes 11 Gbit/s, the server receives **9.97 Gbit/s**: the link is full. The rest is lost in the buffer: 19971 of 214942 datagrams, 9.3%. The *Server Report* printed by the client says `(0%)`, always, even at 25% loss: iperf 2.2.1 probably divides `lost/total` between integers (0 whenever lost < total). Read the two numbers, or the output of the server, which is correct.
+- **TCP**: one flow, **9.94 Gbit/s**. TCP finds the rate of the link by itself, without losing 10% of the data.
+- BDP = 10 Gbit/s × 2 ms = 2.5 MB = 39 packets of 64000 bytes: a buffer of 100 packets is about 2.5 × BDP.
+
+Try `MTU = 9000` and `MTU = 1500` in the script: same link, less throughput. Remember the `-l` of the server: if it is smaller than the datagrams, the server cuts them and measures less than what arrives.
 
 ### Clean up
 

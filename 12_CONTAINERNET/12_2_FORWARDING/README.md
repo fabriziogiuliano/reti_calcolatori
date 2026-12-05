@@ -5,6 +5,7 @@ Two ways of forwarding a packet. A **router** decides looking only at the **dest
 | File | What it does |
 |---|---|
 | `01-simple_router.py` | the simplest router: two hosts in two networks of different classes, `r1` in the middle |
+| `01-simple_router_high_speed.py` | the same router with links at **10 Gbit/s** (`BufferLink`) and MTU 64000: how fast does `r1` forward? |
 | `02-two_routers.py` | two Linux routers, a static route: the **longest prefix match** at work |
 | `03-ovs_rules.py` | an OVS switch with an empty table, filled by hand: destination-based forwarding as match+action rules |
 | `04-ovs_l4_rule.py` | a normal OVS switch plus one **generalized** rule on the layer 4 protocol: UDP is dropped |
@@ -39,6 +40,33 @@ containernet> r1 ip route get 192.168.1.1
 ```
 
 `h1 ip route` shows the two rows of a host: its network, and `default via 10.0.0.254`. The ping works, with `ttl=63`: one router crossed. `ip route get` tells which row `r1` uses: the only key of the table is the **destination IP**.
+
+### How fast does the router forward?
+
+![Topology of 01-simple_router_high_speed](img/simple_router_high_speed.svg)
+
+```bash
+sudo "$CONDA_PREFIX/bin/python" 01-simple_router_high_speed.py
+```
+
+The same network, with two `BufferLink`s at 10 Gbit/s ([buffer_link.py](buffer_link.py), explained in [12_1_PERFORMANCE](../12_1_PERFORMANCE/README.md), step 13). `r1` does its work **once per packet**: look up the table, decrease the TTL, write the new header. At 10 Gbit/s with packets of 1500 bytes they are 830 000 per second, and the CPU gives up before the link. With bigger packets, fewer packets per second: the script sets the MTU of every interface to 64000 (`ip link set dev ... mtu`, the same at both ends of each link).
+
+```
+containernet> h1 ping -c2 -M do -s 63972 192.168.1.1
+containernet> h2 iperf -s -u -i 1 -l 64000 -w 16M &
+containernet> h1 iperf -c 192.168.1.1 -u -i 1 -t 10 -b 11g -l 63972
+containernet> r1 ip -s link show r1-eth1
+```
+
+The ping of 64000 bytes passes without fragments (`-M do`). `h1` sends 11 Gbit/s, `h2` receives **9.99 Gbit/s**: the link is full, the rest (~9%) is lost in the buffer. The *Server Report* printed by the client says `(0%)`, always, even at 25% loss: iperf 2.2.1 probably divides `lost/total` between integers (0 whenever lost < total). Read the two numbers `lost/total`, or the output of the server, which is correct. `r1 ip -s link` counts the packets forwarded: ~196 000 in 10 s, about 20 000 per second.
+
+| MTU (bytes) | iperf `-l` | packets/s at 10 Gbit/s | one UDP flow |
+|---|---|---|---|
+| 1500 (Ethernet) | 1472 | ~830 000 | ~6 Gbit/s |
+| 9000 (jumbo frames) | 8972 | ~140 000 | ~8.4 Gbit/s |
+| **64000** (veth: up to 65535) | 63972 | ~19 500 | **10 Gbit/s** |
+
+The `-l` of the server must be as big as the datagrams: otherwise the server cuts them and measures less than what arrives.
 
 ## 2. Two routers: longest prefix match
 

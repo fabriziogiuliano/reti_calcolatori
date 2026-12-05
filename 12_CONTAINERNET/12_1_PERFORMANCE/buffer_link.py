@@ -26,7 +26,11 @@ class BufferIntf(TCIntf):
         result = TCIntf.config(self, **params)    # IP, MAC, ...: as for a TCLink
         self.cmd('ethtool -K %s tso off gso off' % self)    # one packet = one TCP segment
         self.cmd('tc qdisc add dev %s root handle 1: netem delay %s loss %s%% limit 100000' % (self, delay, loss))
-        self.cmd('tc qdisc add dev %s parent 1:1 handle 2: tbf rate %smbit burst 1540 limit 1000000' % (self, bw))
+        # burst: the bytes tbf may send back to back. One packet (1540) is exact at 10 Mbit/s,
+        # but at high speed tbf would need a timer every packet (12 us at 1 Gbit/s) and sends
+        # much less than bw: give it at least 1 ms of traffic (125 KB at 1 Gbit/s)
+        burst = max(1540, int(bw * 1e6 / 8 / 1000))
+        self.cmd('tc qdisc add dev %s parent 1:1 handle 2: tbf rate %smbit burst %d limit 1000000' % (self, bw, burst))
         self.cmd('tc qdisc add dev %s parent 2:1 handle 3: pfifo limit %d' % (self, buffer))
         return result
 
