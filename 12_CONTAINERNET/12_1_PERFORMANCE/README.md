@@ -363,8 +363,16 @@ In the script it is one line:
 
 ```python
 from buffer_link import BufferLink
-net.addLink(s1, s2, cls=BufferLink, bw=10, delay='10ms', buffer=10)
+net.addLink(s1, s2, cls=BufferLink, bw=10, delay='10ms', buffer=10)            # no random loss
+net.addLink(s1, s2, cls=BufferLink, bw=10, delay='10ms', buffer=10, loss=1)    # 1% random loss on the cable
 ```
+
+| parameter | what it is | qdisc |
+|---|---|---|
+| `bw` | link speed, Mbit/s | `tbf` |
+| `delay` | propagation delay, each way | `netem` |
+| `buffer` | packets of the output buffer, each direction | `pfifo` |
+| `loss` | random loss on the cable, %, each direction (default 0) | `netem` |
 
 `loss=1` adds 1% of random loss on the cable, as in a `TCLink` (each direction): with `buffer` you get two kinds of loss, the random one (`netem`) and the one of the full buffer (`pfifo`), counted apart by `tc -s qdisc`.
 
