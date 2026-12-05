@@ -423,12 +423,9 @@ BBR is a different idea: Reno and Cubic **fill the buffer until it overflows** (
 sending rate = pacing gain x estimated bandwidth
 ```
 
-To find out if more bandwidth has become free, it repeats a cycle of 8 phases of one RTT each (state ProbeBW), with these pacing gains:
+To find out if more bandwidth has become free, it repeats a cycle of 8 phases of one RTT each (state ProbeBW), with the pacing gains 1.25, 0.75, then six times 1:
 
-```
-1.25   0.75   1   1   1   1   1   1
-probe  drain  cruise ...
-```
+![BBR ProbeBW: pacing gain and data in flight over two cycles](img/bbr_probebw.svg)
 
 - **1.25** (probe): for one RTT it sends 25% faster than the link. The link still delivers only at its rate, so the extra 0.25 × bandwidth × RTT = **0.25 × BDP** waits in the buffer. If the bandwidth has grown, the delivery rate grows too, and BBR raises its estimate.
 - **0.75** (drain): for one RTT it sends 25% slower: the queue made in the previous phase empties.
