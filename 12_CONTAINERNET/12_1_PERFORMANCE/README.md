@@ -326,19 +326,22 @@ queue >= BDP x (1 - beta) / beta
 
 Predict, then measure: change `max_queue_size` (1, 5, 10, 23, 50) and `--cc` (`cubic`, `reno`).
 
-| Queue | Cubic | Reno |
+What we measured: `cwnd_probe.py` (one line per ACK), 30 s per run, values after the first 5 s; throughput from the bytes received by `tcp_server.py`. With BDP = 23 segments, BDP + queue is the highest `cwnd`, and the lowest `cwnd` tells if the link stays full (≥ 23).
+
+| Queue | Cubic: Mbit/s, `cwnd`, RTT | Reno: Mbit/s, `cwnd`, RTT |
 |---|---|---|
-| 1 | | |
-| 5 | | |
-| 10 | | |
-| 23 | | |
-| 50 | | |
+| 1 | 0.94, `cwnd` 2–6, RTT 26–39 ms | 0.97, `cwnd` 2–6, RTT 25–34 ms |
+| 5 | 8.91, `cwnd` **20**–29, RTT 20–24 ms | 7.85, `cwnd` **15**–30, RTT 20–24 ms |
+| 10 | **9.35**, `cwnd` **23**–34, RTT 21–29 ms | 8.73, `cwnd` **17**–35, RTT 21–29 ms |
+| 23 | 9.38, `cwnd` 32–47, RTT 28–40 ms | **9.36**, `cwnd` **23**–48, RTT 21–40 ms |
+| 50 | 9.38, `cwnd` 51–74, RTT 44–63 ms | 9.37, `cwnd` 37–75, RTT 32–63 ms |
 
-What we measured:
+9.38 Mbit/s is the most the link can deliver: of the 1066 bytes of a segment on the link, 1000 are data (10 × 1000 / 1066).
 
-- **queue 10, Cubic**: 9.35 Mbit/s, `cwnd` 23–34, RTT 20.5–29 ms. After every loss `cwnd` falls exactly to the BDP and never below: 10 is the minimum queue for Cubic.
-- **queue 1, Cubic**: 0.96 Mbit/s, `cwnd` 2–6. TCP sends **bursts** of 2–3 segments (one ACK every two segments, plus the growth of `cwnd`), and the link of `h1` is much faster than 10 Mbit/s: a burst arrives at `s1` at once, and one place cannot hold it. A real router with a buffer of 1 packet does the same.
-- Smaller queue than the minimum: lower throughput. Bigger: same throughput, higher RTT.
+- **The minimum queue is where the lowest `cwnd` reaches the BDP** (bold): 10 for Cubic, 23 for Reno, as the formula says. Below it, after each loss `cwnd` falls under 23 and the link is idle for a while: Cubic 8.91 with a queue of 5, Reno 8.73 with 10 and 7.85 with 5. Reno loses more, because it cuts more (× 0.5 against × 0.7).
+- **Above the minimum the throughput does not grow** (9.35–9.38), **the RTT does**: with a queue of 50 it goes up to 63 ms, three times the 20 ms of the cable. A full queue of N packets adds N × 0.85 ms (one packet of 1066 bytes at 10 Mbit/s).
+- **The highest `cwnd` is BDP + queue**: 23 + 50 = 73, measured 74–75.
+- **Queue 1**: under 1 Mbit/s for both, `cwnd` 2–6. TCP sends **bursts** of 2–3 segments (one ACK every two segments, plus the growth of `cwnd`), and the link of `h1` is much faster than 10 Mbit/s: a burst arrives at `s1` at once, and one place cannot hold it. A real router with a buffer of 1 packet does the same.
 
 **BBR**: `--cc bbr` works if the kernel has the module: `sudo modprobe tcp_bbr` once (the kernel is shared by all the hosts). BBR does not slow down on losses: with a small queue, expect a flat `cwnd`, an RTT always at the maximum and continuous losses.
 
