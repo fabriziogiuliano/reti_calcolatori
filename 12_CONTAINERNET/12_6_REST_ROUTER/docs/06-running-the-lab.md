@@ -13,7 +13,7 @@ pip install os-ken==4.2.2
 
 ## Two terminals
 
-The controller and the network are two separate programs: they talk over TCP, like a real controller and real switches. Use two terminals (or two tmux panes), both in the folder `12_CONTAINERNET/12_5_REST_ROUTER`, both with `conda activate cn`.
+The controller and the network are two separate programs: they talk over TCP, like a real controller and real switches. Use two terminals (or two tmux panes), both in the folder `12_CONTAINERNET/12_6_REST_ROUTER`, both with `conda activate cn`.
 
 ```mermaid
 flowchart LR
@@ -48,7 +48,7 @@ No `sudo`: the controller is a normal program. Leave it running. It prints what 
 sudo "$CONDA_PREFIX/bin/python" router_topology.py
 ```
 
-The script builds the network, configures the two routers with six `curl` requests, starts an iperf server on `h1` and `h2` (they write `h1_log.csv` and `h2_log.csv` in the current folder), and opens the Mininet CLI. Each `curl` answers `"result": "success"`.
+The script builds the network, configures the two routers with six `curl` requests, and opens the Mininet CLI. Each `curl` answers `"result": "success"`.
 
 In **terminal 1** you see the requests and, as soon as there is traffic, the routes:
 
@@ -102,13 +102,25 @@ curl http://localhost:8080/router/all
 
 Leave the CLI with `exit`. The controller can stay on for the next run: it keeps the configuration and answers `Address already set` to the same requests.
 
-## The iperf test
+## The speed test
 
-```bash
-sudo "$CONDA_PREFIX/bin/python" router_topology_iperf.py
+Do the routers forward at the speed of the links? At the `mininet>` prompt:
+
+```
+mininet> h2 iperf -s &
+mininet> h1 iperf -c 192.168.1.2 -R -i 1 -t 10
+mininet> h1 iperf -s -u -p 5002 &
+mininet> h2 iperf -c 10.1.1.1 -u -p 5002 -i 1 -t 10 -b 1M
+mininet> sh ovs-ofctl -O OpenFlow13 dump-flows s1
+mininet> sh tc -s qdisc show dev s1-eth2
 ```
 
-Same network, then 10 s of UDP at 1 Mbit/s from `h2` to `h1`, without the CLI. It writes `iperf_client_output.txt` and `iperf_server_output.txt` in the current folder. Real result:
+1. iperf **TCP** from `h2` to `h1`, with `-R`: the server on `h2` sends, the client on `h1` receives and measures. At the sender iperf counts the bytes written in the socket buffer, more than the link carries: measure at the receiver. Expected: a bit less than 1 Mbit/s.
+2. iperf **UDP** at 1 Mbit/s: the *Server Report* counts the lost datagrams.
+3. The flows of `s1`: the `n_packets` of the routes (`priority=100`) are the packets forwarded by the switch, without the controller.
+4. `tc -s qdisc`: packets sent and dropped by the buffer of 20 packets of `s1` towards `s2`.
+
+Real result of the UDP test:
 
 ```
 [ ID] Interval       Transfer     Bandwidth        Jitter   Lost/Total Datagrams

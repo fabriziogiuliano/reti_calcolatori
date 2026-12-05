@@ -1,6 +1,6 @@
 # rest_router: an SDN router with os-ken
 
-This wiki explains the lab of `12_5_REST_ROUTER`: two OpenFlow switches become **IPv4 routers**, and all the routing logic runs in a **controller** written in Python with [os-ken](https://opendev.org/openstack/os-ken). The routers are configured at runtime with a **REST API**, like a real SDN network.
+This wiki explains the lab of `12_6_REST_ROUTER`: two OpenFlow switches become **IPv4 routers**, and all the routing logic runs in a **controller** written in Python with [os-ken](https://opendev.org/openstack/os-ken). The routers are configured at runtime with a **REST API**, like a real SDN network.
 
 ![Topology of the lab](img/topology.svg)
 
@@ -24,7 +24,7 @@ This wiki explains the lab of `12_5_REST_ROUTER`: two OpenFlow switches become *
 | [`rest_router.py`](../rest_router.py) | the controller application (the router) |
 | [`run_controller.py`](../run_controller.py) | starts os-ken applications |
 | [`router_topology.py`](../router_topology.py) | the network of the picture, configured via REST, then the Mininet CLI |
-| [`router_topology_iperf.py`](../router_topology_iperf.py) | the same network, then a 10 s UDP iperf test from `h2` to `h1` |
+| [`buffer_link.py`](../buffer_link.py) | the `BufferLink` of the links: bandwidth, delay and buffer kept apart |
 
 ## Why `rest_router.py` and not Ryu
 

@@ -1,4 +1,4 @@
-# 12.5 REST router: an SDN router configured via REST
+# 12.6 REST router: an SDN router configured via REST
 
 Two OpenFlow switches become IPv4 routers; the routing logic runs in an [os-ken](https://opendev.org/openstack/os-ken) controller, configured at runtime with a REST API.
 
@@ -31,5 +31,5 @@ At the `mininet>` prompt: `h1 ping -c3 h2`.
 | `rest_router.py` | the controller application (the router) |
 | `run_controller.py` | starts os-ken applications |
 | `router_topology.py` | the network, configured via REST, then the Mininet CLI |
-| `router_topology_iperf.py` | the same network, then 10 s of UDP iperf from `h2` to `h1` |
+| `buffer_link.py` | the `BufferLink` of the links: bandwidth, delay and buffer kept apart (see [12_1_PERFORMANCE](../12_1_PERFORMANCE/README.md), step 13) |
 | `docs/` | the documentation |

@@ -4,7 +4,7 @@
 
 ![Topology of the lab](img/topology.svg)
 
-Two hosts in two different subnets, two switches that act as routers, and a third subnet between the routers. Every link is 1 Mbit/s (`TCLink`), with 2 ms or 5 ms of delay.
+Two hosts in two different subnets, two switches that act as routers, and a third subnet between the routers. Every link is 1 Mbit/s, with 2 ms or 5 ms of delay and a buffer of 20 packets per direction (`BufferLink`, from [buffer_link.py](../buffer_link.py)).
 
 ## Addresses
 
