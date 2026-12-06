@@ -11,6 +11,8 @@ One block of addresses, **192.168.10.0/24**, split into subnets of different siz
 | `03-performance-test.py` | the network of 02 with the buffers sized for Reno (BDP of each link); an iperf TCP test through the 100 Mbit/s bottleneck |
 | `buffer_link.py` | the `BufferLink`: bandwidth, delay and buffer kept apart (see [12_1_PERFORMANCE](../12_1_PERFORMANCE/README.md), step 13) |
 
+In [12_5_MONITORING](../12_5_MONITORING/README.md), section 3, `01-subnets.py` is connected to a controller that measures the bandwidth of every port: an example of how to change a script that already exists.
+
 Run them from this folder, with `conda activate cn`, as the scripts of [12_2_FORWARDING](../12_2_FORWARDING/README.md): devices, physical links, then the IP configuration of each device.
 
 ## 1. The address plan
