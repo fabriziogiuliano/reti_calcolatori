@@ -1,6 +1,6 @@
-# 12.5 Monitoring
+# 12.6 Monitoring
 
-The [template](../12_4_TEMPLATE_CONTROLLER/) becomes a tool: every second the controller measures the **bandwidth** of every port and the **delay** of every link.
+The [template](../12_5_TEMPLATE_CONTROLLER/) becomes a tool: every second the controller measures the **bandwidth** of every port and the **delay** of every link.
 
 ![Topology](img/topology.svg)
 

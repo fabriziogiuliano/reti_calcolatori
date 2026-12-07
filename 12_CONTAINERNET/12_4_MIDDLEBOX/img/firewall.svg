@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 600 340" font-family="Helvetica, Arial, sans-serif">
+  <title>Topology of 02-04: h1 (client, 10.0.0.1) - s1 (firewall) - h2 (server, 10.0.0.2), with the rule of each script</title>
+  <defs>
+    <linearGradient id="swTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a9ad9"/><stop offset="1" stop-color="#2585c9"/></linearGradient>
+    <linearGradient id="swFront" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1667a3"/><stop offset="1" stop-color="#0d4f82"/></linearGradient>
+    <marker id="wa" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="3" markerHeight="3" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#fff"/></marker>
+    <symbol id="switch" viewBox="-55 -30 110 60" overflow="visible">
+      <path d="M-46,-18 L-30,-28 L50,-28 L34,-18 Z" fill="url(#swTop)" stroke="#0d4f82" stroke-width="1"/>
+      <rect x="-46" y="-18" width="80" height="30" fill="url(#swFront)"/>
+      <path d="M34,-18 L50,-28 L50,2 L34,12 Z" fill="#0d4f82"/>
+      <g stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round">
+        <line x1="-38" y1="-10" x2="-14" y2="-10" marker-end="url(#wa)"/>
+        <line x1="26" y1="-10" x2="2" y2="-10" marker-end="url(#wa)"/>
+        <line x1="-14" y1="3" x2="-38" y2="3" marker-end="url(#wa)"/>
+        <line x1="2" y1="3" x2="26" y2="3" marker-end="url(#wa)"/>
+      </g>
+    </symbol>
+    <symbol id="pc" viewBox="-32 -30 64 60" overflow="visible">
+      <rect x="-30" y="-28" width="60" height="40" rx="3" fill="#eef2f5" stroke="#4a5866" stroke-width="2"/>
+      <rect x="-25" y="-23" width="50" height="30" fill="#cfe1f2"/>
+      <rect x="-5" y="12" width="10" height="8" fill="#4a5866"/>
+      <rect x="-18" y="20" width="36" height="5" rx="2" fill="#4a5866"/>
+    </symbol>
+    <symbol id="router" viewBox="-55 -32 110 64" overflow="visible">
+      <ellipse cx="0" cy="14" rx="52" ry="16" fill="#0d4f82"/>
+      <rect x="-52" y="-14" width="104" height="28" fill="#1667a3"/>
+      <ellipse cx="0" cy="-14" rx="52" ry="16" fill="#3a9ad9" stroke="#0d4f82"/>
+      <g stroke="#fff" stroke-width="2.4" stroke-linecap="round">
+        <line x1="-24" y1="-20" x2="-8" y2="-16" marker-end="url(#wa)"/>
+        <line x1="24" y1="-8" x2="8" y2="-12" marker-end="url(#wa)"/>
+        <line x1="20" y1="-22" x2="8" y2="-16" marker-end="url(#wa)"/>
+        <line x1="-20" y1="-6" x2="-8" y2="-12" marker-end="url(#wa)"/>
+      </g>
+    </symbol>
+  </defs>
+  <rect width="600" height="340" fill="#fff"/>
+
+  <!-- links -->
+  <line x1="150" y1="110" x2="254" y2="110" stroke="#4a5866" stroke-width="2.5"/>
+  <line x1="350" y1="110" x2="450" y2="110" stroke="#4a5866" stroke-width="2.5"/>
+
+  <!-- h1 -->
+  <use xlink:href="#pc" x="88" y="80" width="64" height="60"/>
+  <text x="120" y="68" text-anchor="middle" font-size="14" font-weight="bold" fill="#1f2a33">h1 (client)</text>
+  <text x="120" y="160" text-anchor="middle" font-size="11" fill="#1f7fc4">10.0.0.1/24</text>
+
+  <!-- s1 -->
+  <use xlink:href="#switch" x="245" y="80" width="110" height="60"/>
+  <text x="300" y="60" text-anchor="middle" font-size="14" font-weight="bold" fill="#1f2a33">s1 (firewall)</text>
+  <g font-size="11" fill="#1f7fc4">
+    <text x="240" y="126">1</text>
+    <text x="356" y="126">2</text>
+  </g>
+
+  <!-- h2 -->
+  <use xlink:href="#pc" x="448" y="80" width="64" height="60"/>
+  <text x="480" y="68" text-anchor="middle" font-size="14" font-weight="bold" fill="#1f2a33">h2 (server)</text>
+  <text x="480" y="160" text-anchor="middle" font-size="11" fill="#1f7fc4">10.0.0.2/24</text>
+
+  <!-- rules -->
+  <g font-size="13" fill="#1f2a33">
+    <text x="300" y="200" text-anchor="middle" font-weight="bold">the rule of each script (priority 100, action drop)</text>
+    <rect x="40" y="210" width="520" height="120" fill="#fff" stroke="#4a5866" stroke-width="1.5"/>
+    <rect x="40" y="210" width="520" height="30" fill="#e3ebf2" stroke="#4a5866" stroke-width="1.5"/>
+    <line x1="210" y1="210" x2="210" y2="330" stroke="#4a5866" stroke-width="1.5"/>
+    <line x1="380" y1="210" x2="380" y2="330" stroke="#4a5866" stroke-width="1.5"/>
+    <line x1="40" y1="270" x2="560" y2="270" stroke="#c9d3dc"/>
+    <line x1="40" y1="300" x2="560" y2="300" stroke="#c9d3dc"/>
+    <text x="125" y="230" text-anchor="middle" font-weight="bold">script</text>
+    <text x="295" y="230" text-anchor="middle" font-weight="bold">match</text>
+    <text x="470" y="230" text-anchor="middle" font-weight="bold">blocked</text>
+    <text x="52" y="260">02-firewall_icmp</text><text x="222" y="260">icmp</text><text x="470" y="260" text-anchor="middle" fill="#c0504d">ping</text>
+    <text x="52" y="290">03-firewall_udp</text><text x="222" y="290">udp</text><text x="470" y="290" text-anchor="middle" fill="#c0504d">UDP</text>
+    <text x="52" y="320">04-firewall_port</text><text x="222" y="320">tcp, tp_dst=5001</text><text x="470" y="320" text-anchor="middle" fill="#c0504d">TCP to port 5001</text>
+  </g>
+</svg>

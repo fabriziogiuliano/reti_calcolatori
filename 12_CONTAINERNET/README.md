@@ -14,10 +14,11 @@ Install Containernet once, following [12_0_INSTALL](12_0_INSTALL/). It creates t
 | [12_1_PERFORMANCE](12_1_PERFORMANCE/) | measure the network with ping and iperf (TCP, UDP): bandwidth, delay and loss changed by hand, a bottleneck, two flows sharing it; one terminal per host with `mnexec`. Then the TCP congestion window over the links: bufferbloat, TSO/GSO, `BufferLink`, the optimal buffer for Reno, Cubic and BBR, the traps met when the theory is measured, and a 10 Gbit/s link | 1.4, 3.7, 4.2 |
 | [12_2_FORWARDING](12_2_FORWARDING/) | destination-based vs generalized forwarding: a Linux router, two routers with the longest prefix match, the same forwarding as OpenFlow rules written by hand, then a normal OVS switch plus one rule on the layer 4 protocol (UDP dropped) | 4.2, 4.4 |
 | [12_3_SUBNET](12_3_SUBNET/) | subnetting: one /24 split into three subnets with different masks (/25, /26, /27), addresses set by hand with `ip addr`, one test host per subnet and ping tests; then two routers joined by a /30 and static routes, and an iperf test with a 100 Mbit/s bottleneck and buffers sized for Reno | 4.3 |
-| [12_4_TEMPLATE_CONTROLLER](12_4_TEMPLATE_CONTROLLER/) | the pieces of an SDN controller (os-ken) in a minimal template | 5.5 |
-| [12_5_MONITORING](12_5_MONITORING/) | the template becomes a tool: the controller measures bandwidth and delay of every link, every second | 5.5, 5.7 |
-| [12_6_REST_ROUTER](12_6_REST_ROUTER/) | an SDN controller turns two switches into routers, configured via REST; [wiki](12_6_REST_ROUTER/docs/README.md) with diagrams | 4.4, 5.5 |
-| [12_7_OSPF_FRR](12_7_OSPF_FRR/) | dynamic routing: four FRRouting routers in containers run OSPF (Dijkstra); link failures and costs | 5.2, 5.3 |
+| [12_4_MIDDLEBOX](12_4_MIDDLEBOX/) | middleboxes made of OpenFlow rules: a home router with NAT (one public IP for two private hosts, translation table in the conntrack of OVS) and a firewall that blocks ICMP, UDP or one TCP port | 4.3, 4.4 |
+| [12_5_TEMPLATE_CONTROLLER](12_5_TEMPLATE_CONTROLLER/) | the pieces of an SDN controller (os-ken) in a minimal template | 5.5 |
+| [12_6_MONITORING](12_6_MONITORING/) | the template becomes a tool: the controller measures bandwidth and delay of every link, every second | 5.5, 5.7 |
+| [12_7_REST_ROUTER](12_7_REST_ROUTER/) | an SDN controller turns two switches into routers, configured via REST; [wiki](12_7_REST_ROUTER/docs/README.md) with diagrams | 4.4, 5.5 |
+| [12_8_OSPF_FRR](12_8_OSPF_FRR/) | dynamic routing: four FRRouting routers in containers run OSPF (Dijkstra); link failures and costs | 5.2, 5.3 |
 
 Follow them in order: each lab uses what the previous one introduced.
 
@@ -30,7 +31,7 @@ conda activate cn
 sudo "$CONDA_PREFIX/bin/python" script.py
 ```
 
-**Controller and network are two programs.** In the labs with a controller (12_4, 12_5, 12_6) use two terminals: the controller first, without `sudo` (`python run_controller.py <app>`), then the network.
+**Controller and network are two programs.** In the labs with a controller (12_5, 12_6, 12_7) use two terminals: the controller first, without `sudo` (`python run_controller.py <app>`), then the network.
 
 **Clean after an interrupted run.** If a script stops in the middle (Ctrl+C, closed terminal), the next run fails with `File exists` or `already in use`. Clean everything with:
 
