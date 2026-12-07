@@ -1,6 +1,7 @@
 from mininet.net import Mininet
 from mininet.cli import CLI
 from mininet.log import setLogLevel
+from buffer_link import BufferLink
 
 setLogLevel('info')
 
@@ -17,7 +18,7 @@ h2 = net.addHost('h2', ip=None)
 h3 = net.addHost('h3', ip=None)
 
 # 2. Physical links (interfaces are named r1-eth0, r1-eth1, ... in this order)
-net.addLink(h1, r1)    # h1-eth0 - r1-eth0
+net.addLink(h1, r1, cls=BufferLink)    # h1-eth0 - r1-eth0
 net.addLink(h2, r1)    # h2-eth0 - r1-eth1
 net.addLink(h3, r2)    # h3-eth0 - r2-eth0
 net.addLink(r1, r2)    # r1-eth2 - r2-eth1

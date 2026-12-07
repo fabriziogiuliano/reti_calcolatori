@@ -35,6 +35,7 @@ s1.dpctl('add-flow', 'priority=100,udp,actions=drop')
 # Try:
 #   sh ovs-ofctl dump-flows s1
 #   h1 ping -c1 10.0.0.2               (ICMP: passes)
+#   sh ovs-appctl fdb/show s1          (MAC table learned by NORMAL)
 #   h2 iperf -s &
 #   h1 iperf -c 10.0.0.2 -t 3          (TCP: passes)
 #   h2 kill %iperf

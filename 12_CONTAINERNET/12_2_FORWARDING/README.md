@@ -1,14 +1,14 @@
 # 12.2 Destination-based vs generalized forwarding
 
-Two ways of forwarding a packet. A **router** decides looking only at the **destination IP** (01, 02). An **OpenFlow switch** decides with **match+action** rules: they can do the same as a router (03), or look at other fields, such as the layer 4 protocol (04): this is **generalized forwarding**.
+Two ways of forwarding a packet. A **router** decides looking only at the **destination IP** (01, 02, 03). An **OpenFlow switch** decides with **match+action** rules: they can do the same as a router (04), or look at other fields, such as the layer 4 protocol (05): this is **generalized forwarding**.
 
 | File | What it does |
 |---|---|
 | `01-simple_router.py` | the simplest router: two hosts in two networks of different classes, `r1` in the middle |
-| `01-simple_router_high_speed.py` | the same router with links at **10 Gbit/s** (`BufferLink`) and MTU 64000: how fast does `r1` forward? |
-| `02-two_routers.py` | two Linux routers, a static route: the **longest prefix match** at work |
-| `03-ovs_rules.py` | an OVS switch with an empty table, filled by hand: destination-based forwarding as match+action rules |
-| `04-ovs_l4_rule.py` | a normal OVS switch plus one **generalized** rule on the layer 4 protocol: UDP is dropped |
+| `02-simple_router_high_speed.py` | the same router with links at **10 Gbit/s** (`BufferLink`) and MTU 64000: how fast does `r1` forward? |
+| `03-two_routers.py` | two Linux routers, a static route: the **longest prefix match** at work |
+| `04-ovs_rules.py` | an OVS switch with an empty table, filled by hand: destination-based forwarding as match+action rules |
+| `05-ovs_l4_rule.py` | a normal OVS switch plus one **generalized** rule on the layer 4 protocol: UDP is dropped |
 
 Run the scripts from this folder, with `conda activate cn`. Each one builds the network, writes the tables and opens the CLI; the commands to try are at the end of the script.
 
@@ -43,10 +43,10 @@ containernet> r1 ip route get 192.168.1.1
 
 ### How fast does the router forward?
 
-![Topology of 01-simple_router_high_speed](img/simple_router_high_speed.svg)
+![Topology of 02-simple_router_high_speed](img/simple_router_high_speed.svg)
 
 ```bash
-sudo "$CONDA_PREFIX/bin/python" 01-simple_router_high_speed.py
+sudo "$CONDA_PREFIX/bin/python" 02-simple_router_high_speed.py
 ```
 
 The same network, with two `BufferLink`s at 10 Gbit/s ([buffer_link.py](buffer_link.py), explained in [12_1_PERFORMANCE](../12_1_PERFORMANCE/README.md), step 13). `r1` does its work **once per packet**: look up the table, decrease the TTL, write the new header. At 10 Gbit/s with packets of 1500 bytes they are 830 000 per second, and the CPU gives up before the link. With bigger packets, fewer packets per second: the script sets the MTU of every interface to 64000 (`ip link set dev ... mtu`, the same at both ends of each link).
@@ -70,10 +70,10 @@ The `-l` of the server must be as big as the datagrams: otherwise the server cut
 
 ## 2. Two routers: longest prefix match
 
-![Topology of 02](img/two_routers.svg)
+![Topology of 03](img/two_routers.svg)
 
 ```bash
-sudo "$CONDA_PREFIX/bin/python" 02-two_routers.py
+sudo "$CONDA_PREFIX/bin/python" 03-two_routers.py
 ```
 
 `h1` and `h2` are on `r1`, `h3` is on `r2`. `r1` has **one static route** for all the rest of the campus: `10.0.0.0/16 via r2`. Its table:
@@ -103,10 +103,10 @@ containernet> h1 ping -c1 10.0.3.1
 
 ## 3. The same forwarding as match+action rules
 
-![Topology of 03 and 04](img/link.svg)
+![Topology of 04 and 05](img/link.svg)
 
 ```bash
-sudo "$CONDA_PREFIX/bin/python" 03-ovs_rules.py
+sudo "$CONDA_PREFIX/bin/python" 04-ovs_rules.py
 ```
 
 `h1` (10.0.0.1/24) and `h2` (10.0.0.2/24) on the switch `s1`. It is the default switch of [12_0](../12_0_INSTALL/): without a controller its table is **empty**, and a packet that matches no rule is **dropped**. The script fills the table by hand:
@@ -130,10 +130,10 @@ The ping works, and `dump-flows` shows the four rules with their packet counters
 ## 4. Generalized forwarding: a rule on the layer 4 protocol
 
 ```bash
-sudo "$CONDA_PREFIX/bin/python" 04-ovs_l4_rule.py
+sudo "$CONDA_PREFIX/bin/python" 05-ovs_l4_rule.py
 ```
 
-The network of 03, but `s1` is an `OVSBridge`, the switch of [12_0](../12_0_INSTALL/) that works on its own: its table already has one rule, `priority=0,actions=NORMAL`, "forward as a normal switch" (ARP included). The script adds **one** rule:
+The network of 04, but `s1` is an `OVSBridge`, the switch of [12_0](../12_0_INSTALL/) that works on its own: its table already has one rule, `priority=0,actions=NORMAL`, "forward as a normal switch" (ARP included, see below). The script adds **one** rule:
 
 | Priority | Match | Action |
 |---|---|---|
@@ -145,6 +145,7 @@ The network of 03, but `s1` is an `OVSBridge`, the switch of [12_0](../12_0_INST
 ```
 containernet> sh ovs-ofctl dump-flows s1
 containernet> h1 ping -c1 10.0.0.2
+containernet> sh ovs-appctl fdb/show s1
 containernet> h2 iperf -s &
 containernet> h1 iperf -c 10.0.0.2 -t 3
 containernet> h2 kill %iperf
@@ -152,6 +153,25 @@ containernet> h2 iperf -s -u &
 containernet> h1 iperf -u -c 10.0.0.2 -t 3
 containernet> h2 kill %iperf
 ```
+
+**What does `NORMAL` do?** It makes `s1` behave as a classic **Ethernet switch** (layer 2), the one of any LAN. For each frame it:
+
+1. **learns**: it writes the source MAC in the **MAC table**, with the port the frame came from;
+2. **forwards** by destination MAC: if the MAC is in the table, only to its port; if it is unknown or broadcast (the ARP request), to every other port (**flooding**).
+
+A ping from `h1` to `h2`, step by step:
+
+![NORMAL and the MAC table](img/normal_mac_table.svg)
+
+In 04 you wrote the table: forwarding on `nw_dst` (IP), and two rules for ARP. With `NORMAL` the switch builds its table by itself, from the MACs it sees: no rule for ARP, none for IP. What it learns is not in the flow table, so `dump-flows` does not show it: it is in the MAC table, printed by `fdb/show` (one row per MAC, with its port):
+
+```
+ port  VLAN  MAC                Age
+    1     0  a2:5e:...:01         3
+    2     0  6e:1b:...:02         3
+```
+
+In OpenFlow terms, `NORMAL` means "I do not decide for this packet: do as a traditional switch". Here the `udp` rule decides for UDP; everything else goes to `NORMAL`.
 
 The ping and TCP work. UDP gets no report from the server (`did not receive ack of last datagram`), and the `n_packets` of the `udp` rule counts the dropped datagrams.
 
@@ -164,12 +184,12 @@ To open a shell inside `h1` or `h2` from another terminal, use `mnexec` as in [1
 ## Exercises
 
 1. In 01, turn off forwarding on `r1` (`r1 sysctl -w net.ipv4.ip_forward=0`). Does `h1` still reach `r1` (10.0.0.254)? And `h2`?
-2. In 02, delete the /16 on `r1` (`r1 ip route del 10.0.0.0/16`). Which pings from `h1` still work?
-3. In 02, replace the /16 on `r1` with a /24 route for `h3`. Why is the /16 better when `r2` has thousands of subnets behind it?
-4. In 03, delete the two `arp` rules (`sh ovs-ofctl del-flows s1 arp`) and empty the ARP cache of `h1` (`h1 ip neigh flush all`). Does the ping still work?
-5. In 04, drop only the UDP traffic of iperf (port 5001): other UDP traffic must pass.
-6. In 04, drop TCP instead of UDP. Does the ping still work?
-7. In 04, delete all the rules (`sh ovs-ofctl del-flows s1`). What happens to the ping, and why?
+2. In 03, delete the /16 on `r1` (`r1 ip route del 10.0.0.0/16`). Which pings from `h1` still work?
+3. In 03, replace the /16 on `r1` with a /24 route for `h3`. Why is the /16 better when `r2` has thousands of subnets behind it?
+4. In 04, delete the two `arp` rules (`sh ovs-ofctl del-flows s1 arp`) and empty the ARP cache of `h1` (`h1 ip neigh flush all`). Does the ping still work?
+5. In 05, drop only the UDP traffic of iperf (port 5001): other UDP traffic must pass.
+6. In 05, drop TCP instead of UDP. Does the ping still work?
+7. In 05, delete all the rules (`sh ovs-ofctl del-flows s1`). What happens to the ping, and why?
 
 <details>
 <summary>Solutions</summary>
@@ -180,6 +200,6 @@ To open a shell inside `h1` or `h2` from another terminal, use `mnexec` as in [1
 4. No: `h1` asks for the MAC of 10.0.0.2 with an ARP request, and `s1` drops it. Without the MAC, `h1` cannot send the IP packet.
 5. `sh ovs-ofctl del-flows s1 udp`, then `sh ovs-ofctl add-flow s1 "priority=100,udp,tp_dst=5001,actions=drop"`.
 6. `sh ovs-ofctl del-flows s1 udp`, then `sh ovs-ofctl add-flow s1 "priority=100,tcp,actions=drop"`. The ping works: it is ICMP, not TCP.
-7. The ping fails: `del-flows` deletes the `NORMAL` rule too, and a packet that matches no rule is dropped. It is the empty table of 03, before the rules.
+7. The ping fails: `del-flows` deletes the `NORMAL` rule too, and a packet that matches no rule is dropped. It is the empty table of 04, before the rules.
 
 </details>

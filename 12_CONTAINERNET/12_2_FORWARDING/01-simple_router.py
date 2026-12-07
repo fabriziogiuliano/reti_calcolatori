@@ -27,9 +27,11 @@ r1.cmd('sysctl -w net.ipv4.ip_forward=1')
 
 h1.cmd('ip addr add 10.0.0.1/8 dev h1-eth0')
 h1.cmd('ip route add default via 10.0.0.254')
+h1.cmd('sysctl -w net.ipv4.ip_forward=0')
 
 h2.cmd('ip addr add 192.168.1.1/24 dev h2-eth0')
 h2.cmd('ip route add default via 192.168.1.254')
+h2.cmd('sysctl -w net.ipv4.ip_forward=0')
 
 print(r1.cmd('ip route'))
 # Try:
