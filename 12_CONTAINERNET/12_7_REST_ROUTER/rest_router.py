@@ -277,12 +277,9 @@ class RestRouter(app_manager.OSKenApp):
             parser = dp.ofproto_parser
             self._packet_out(dp, dp.ofproto.OFPP_CONTROLLER,
                              [parser.OFPActionOutput(in_port)], reply.data)
-        elif a.opcode == arp.ARP_REQUEST and not r.own_ip(dst):
-            # ARP between two hosts of the same subnet: behave as a switch
-            parser = dp.ofproto_parser
-            self._packet_out(dp, in_port,
-                             [parser.OFPActionOutput(dp.ofproto.OFPP_FLOOD)],
-                             data)
+        # a request for another address is dropped: a router never forwards
+        # ARP from one interface to another. Between hosts of the same subnet
+        # the request is delivered by the L2 switch of the LAN.
 
     def _arp_request(self, dp, r, ip):
         "Ask on all ports who has ip"
