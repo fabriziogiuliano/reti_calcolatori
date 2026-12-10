@@ -19,6 +19,7 @@ Install Containernet once, following [12_0_INSTALL](12_0_INSTALL/). It creates t
 | [12_6_MONITORING](12_6_MONITORING/) | the template becomes a tool: the controller measures bandwidth and delay of every link, every second | 5.5, 5.7 |
 | [12_7_REST_ROUTER](12_7_REST_ROUTER/) | an SDN controller turns two switches into routers, configured via REST; [wiki](12_7_REST_ROUTER/docs/README.md) with diagrams | 4.4, 5.5 |
 | [12_8_OSPF_FRR](12_8_OSPF_FRR/) | dynamic routing: four FRRouting routers in containers run OSPF (Dijkstra); link failures and costs | 5.2, 5.3 |
+| [12_9_DHCP](12_9_DHCP/) | hosts with no address get one from a DHCP server (dnsmasq) in each LAN: pool, gateway, a reservation by MAC; the DORA exchange, renew and release; the DISCOVER does not cross the SDN routers of 12_7 | 4.3 |
 
 Follow them in order: each lab uses what the previous one introduced.
 
@@ -31,7 +32,7 @@ conda activate cn
 sudo "$CONDA_PREFIX/bin/python" script.py
 ```
 
-**Controller and network are two programs.** In the labs with a controller (12_5, 12_6, 12_7) use two terminals: the controller first, without `sudo` (`python run_controller.py <app>`), then the network.
+**Controller and network are two programs.** In the labs with a controller (12_5, 12_6, 12_7, 12_9) use two terminals: the controller first, without `sudo` (`python run_controller.py <app>`), then the network.
 
 **Clean after an interrupted run.** If a script stops in the middle (Ctrl+C, closed terminal), the next run fails with `File exists` or `already in use`. Clean everything with:
 
