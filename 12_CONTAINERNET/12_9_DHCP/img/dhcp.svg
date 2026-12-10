@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1080 560" font-family="Helvetica, Arial, sans-serif">
+  <title>Topology of 01-dhcp: LAN 1 192.168.1.0/24 (sw1, DHCP server d1, clients h1 and h2) on r1; r1 - r2 on the /30 10.0.0.0/30; LAN 2 192.168.2.0/24 (sw2, DHCP server d2, clients h3 and h4) on r2</title>
+  <defs>
+    <linearGradient id="swTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a9ad9"/><stop offset="1" stop-color="#2585c9"/></linearGradient>
+    <linearGradient id="swFront" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1667a3"/><stop offset="1" stop-color="#0d4f82"/></linearGradient>
+    <marker id="wa" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="3" markerHeight="3" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#fff"/></marker>
+    <symbol id="switch" viewBox="-55 -30 110 60" overflow="visible">
+      <path d="M-46,-18 L-30,-28 L50,-28 L34,-18 Z" fill="url(#swTop)" stroke="#0d4f82" stroke-width="1"/>
+      <rect x="-46" y="-18" width="80" height="30" fill="url(#swFront)"/>
+      <path d="M34,-18 L50,-28 L50,2 L34,12 Z" fill="#0d4f82"/>
+      <g stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round">
+        <line x1="-38" y1="-10" x2="-14" y2="-10" marker-end="url(#wa)"/>
+        <line x1="26" y1="-10" x2="2" y2="-10" marker-end="url(#wa)"/>
+        <line x1="-14" y1="3" x2="-38" y2="3" marker-end="url(#wa)"/>
+        <line x1="2" y1="3" x2="26" y2="3" marker-end="url(#wa)"/>
+      </g>
+    </symbol>
+    <symbol id="pc" viewBox="-32 -30 64 60" overflow="visible">
+      <rect x="-30" y="-28" width="60" height="40" rx="3" fill="#eef2f5" stroke="#4a5866" stroke-width="2"/>
+      <rect x="-25" y="-23" width="50" height="30" fill="#cfe1f2"/>
+      <rect x="-5" y="12" width="10" height="8" fill="#4a5866"/>
+      <rect x="-18" y="20" width="36" height="5" rx="2" fill="#4a5866"/>
+    </symbol>
+    <symbol id="router" viewBox="-55 -32 110 64" overflow="visible">
+      <ellipse cx="0" cy="14" rx="52" ry="16" fill="#0d4f82"/>
+      <rect x="-52" y="-14" width="104" height="28" fill="#1667a3"/>
+      <ellipse cx="0" cy="-14" rx="52" ry="16" fill="#3a9ad9" stroke="#0d4f82"/>
+      <g stroke="#fff" stroke-width="2.4" stroke-linecap="round">
+        <line x1="-24" y1="-20" x2="-8" y2="-16" marker-end="url(#wa)"/>
+        <line x1="24" y1="-8" x2="8" y2="-12" marker-end="url(#wa)"/>
+        <line x1="20" y1="-22" x2="8" y2="-16" marker-end="url(#wa)"/>
+        <line x1="-20" y1="-6" x2="-8" y2="-12" marker-end="url(#wa)"/>
+      </g>
+    </symbol>
+  </defs>
+  <rect width="1080" height="560" fill="#fff"/>
+  <text x="540" y="30" text-anchor="middle" font-size="15" font-weight="bold" fill="#1f2a33">One DHCP server (dnsmasq) per LAN, two SDN routers (rest_router of 12_7)</text>
+  <text x="540" y="50" text-anchor="middle" font-size="12" fill="#4a5866">the clients h1–h4 start with no address and ask for one (dhcpcd)</text>
+  <rect x="10" y="70" width="300" height="410" rx="10" fill="#f3f8fd" stroke="#9cc3e6" stroke-dasharray="6 4"/>
+  <text x="24" y="456" text-anchor="start" font-size="13" font-weight="bold" fill="#1f7fc4">LAN 1: 192.168.1.0/24</text>
+  <text x="24" y="472" text-anchor="start" font-size="11" fill="#1f7fc4">pool 192.168.1.100 – .150, lease 10 min</text>
+  <rect x="465" y="190" width="150" height="140" rx="10" fill="#fdf8ec" stroke="#e0c27a" stroke-dasharray="6 4"/>
+  <text x="540" y="210" text-anchor="middle" font-size="13" font-weight="bold" fill="#8a5a00">link r1–r2</text>
+  <text x="540" y="226" text-anchor="middle" font-size="13" font-weight="bold" fill="#8a5a00">10.0.0.0/30</text>
+  <rect x="770" y="70" width="300" height="410" rx="10" fill="#fdf5f3" stroke="#e6b0a4" stroke-dasharray="6 4"/>
+  <text x="1056" y="456" text-anchor="end" font-size="13" font-weight="bold" fill="#c0504d">LAN 2: 192.168.2.0/24</text>
+  <text x="1056" y="472" text-anchor="end" font-size="11" fill="#c0504d">pool 192.168.2.100 – .150, lease 10 min</text>
+  <line x1="117" y1="140" x2="200" y2="250" stroke="#4a5866" stroke-width="2.5"/>
+  <line x1="117" y1="260" x2="200" y2="260" stroke="#4a5866" stroke-width="2.5"/>
+  <line x1="117" y1="380" x2="200" y2="270" stroke="#4a5866" stroke-width="2.5"/>
+  <line x1="270" y1="260" x2="350" y2="260" stroke="#4a5866" stroke-width="2.5"/>
+  <line x1="450" y1="260" x2="630" y2="260" stroke="#8a5a00" stroke-width="3"/>
+  <line x1="730" y1="260" x2="810" y2="260" stroke="#4a5866" stroke-width="2.5"/>
+  <line x1="880" y1="250" x2="963" y2="140" stroke="#4a5866" stroke-width="2.5"/>
+  <line x1="880" y1="260" x2="963" y2="260" stroke="#4a5866" stroke-width="2.5"/>
+  <line x1="880" y1="270" x2="963" y2="380" stroke="#4a5866" stroke-width="2.5"/>
+  <use xlink:href="#pc" x="53" y="110" width="64" height="60"/>
+  <use xlink:href="#pc" x="53" y="230" width="64" height="60"/>
+  <use xlink:href="#pc" x="53" y="350" width="64" height="60"/>
+  <use xlink:href="#switch" x="175" y="230" width="110" height="60"/>
+  <use xlink:href="#router" x="345" y="228" width="110" height="64"/>
+  <use xlink:href="#router" x="625" y="228" width="110" height="64"/>
+  <use xlink:href="#switch" x="795" y="230" width="110" height="60"/>
+  <use xlink:href="#pc" x="963" y="110" width="64" height="60"/>
+  <use xlink:href="#pc" x="963" y="230" width="64" height="60"/>
+  <use xlink:href="#pc" x="963" y="350" width="64" height="60"/>
+  <text x="85" y="102" text-anchor="middle" font-size="14" font-weight="bold" fill="#1f2a33">d1</text>
+  <text x="85" y="222" text-anchor="middle" font-size="14" font-weight="bold" fill="#1f2a33">h1</text>
+  <text x="85" y="342" text-anchor="middle" font-size="14" font-weight="bold" fill="#1f2a33">h2</text>
+  <text x="230" y="225" text-anchor="middle" font-size="14" font-weight="bold" fill="#1f2a33">sw1</text>
+  <text x="400" y="220" text-anchor="middle" font-size="14" font-weight="bold" fill="#1f2a33">r1</text>
+  <text x="680" y="220" text-anchor="middle" font-size="14" font-weight="bold" fill="#1f2a33">r2</text>
+  <text x="850" y="225" text-anchor="middle" font-size="14" font-weight="bold" fill="#1f2a33">sw2</text>
+  <text x="995" y="102" text-anchor="middle" font-size="14" font-weight="bold" fill="#1f2a33">d2</text>
+  <text x="995" y="222" text-anchor="middle" font-size="14" font-weight="bold" fill="#1f2a33">h3</text>
+  <text x="995" y="342" text-anchor="middle" font-size="14" font-weight="bold" fill="#1f2a33">h4</text>
+  <text x="85" y="186" text-anchor="middle" font-size="11" font-weight="bold" fill="#2e8b57">DHCP server</text>
+  <text x="85" y="199" text-anchor="middle" font-size="11" fill="#1f7fc4">192.168.1.2 static</text>
+  <text x="85" y="306" text-anchor="middle" font-size="11" fill="#4a5866">MAC 00:..:01:10</text>
+  <text x="85" y="319" text-anchor="middle" font-size="11" fill="#1f7fc4">reserved .10</text>
+  <text x="85" y="426" text-anchor="middle" font-size="11" fill="#4a5866">random MAC</text>
+  <text x="85" y="439" text-anchor="middle" font-size="11" fill="#1f7fc4">from the pool</text>
+  <text x="995" y="186" text-anchor="middle" font-size="11" font-weight="bold" fill="#2e8b57">DHCP server</text>
+  <text x="995" y="199" text-anchor="middle" font-size="11" fill="#c0504d">192.168.2.2 static</text>
+  <text x="995" y="306" text-anchor="middle" font-size="11" fill="#4a5866">MAC 00:..:02:10</text>
+  <text x="995" y="319" text-anchor="middle" font-size="11" fill="#c0504d">reserved .10</text>
+  <text x="995" y="426" text-anchor="middle" font-size="11" fill="#4a5866">random MAC</text>
+  <text x="995" y="439" text-anchor="middle" font-size="11" fill="#c0504d">from the pool</text>
+  <text x="400" y="314" text-anchor="middle" font-size="11" font-weight="bold" fill="#1f7fc4">192.168.1.1</text>
+  <text x="400" y="328" text-anchor="middle" font-size="11" fill="#4a5866">gateway of LAN 1</text>
+  <text x="680" y="314" text-anchor="middle" font-size="11" font-weight="bold" fill="#c0504d">192.168.2.1</text>
+  <text x="680" y="328" text-anchor="middle" font-size="11" fill="#4a5866">gateway of LAN 2</text>
+  <text x="492" y="252" text-anchor="middle" font-size="11" fill="#8a5a00">.1</text>
+  <text x="588" y="252" text-anchor="middle" font-size="11" fill="#8a5a00">.2</text>
+  <text x="540" y="380" text-anchor="middle" font-size="12" font-weight="bold" fill="#1f2a33">routes (REST)</text>
+  <text x="540" y="397" text-anchor="middle" font-size="11" fill="#4a5866">r1: 192.168.2.0/24 via 10.0.0.2</text>
+  <text x="540" y="412" text-anchor="middle" font-size="11" fill="#4a5866">r2: 192.168.1.0/24 via 10.0.0.1</text>
+  <text x="540" y="520" text-anchor="middle" font-size="12" fill="#c0504d">the DHCP DISCOVER is a broadcast (255.255.255.255): r1 and r2 drop it,</text>
+  <text x="540" y="537" text-anchor="middle" font-size="12" fill="#c0504d">so each LAN has its own server (or the router would need a relay agent)</text>
+</svg>

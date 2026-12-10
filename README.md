@@ -44,4 +44,4 @@ Lab 12 (network emulation with Containernet) has its own installation and its ow
 
 | Folder | Topic | Exercise |
 |---|---|---|
-| [12_CONTAINERNET](12_CONTAINERNET/) | emulated networks of hosts, switches and routers: performance and the buffer of the output port (bufferbloat, buffer size), OpenFlow, SDN controllers, network monitoring, OSPF | in each lab |
+| [12_CONTAINERNET](12_CONTAINERNET/) | emulated networks of hosts, switches and routers: performance and the buffer of the output port (bufferbloat, buffer size), OpenFlow, SDN controllers, network monitoring, OSPF, DHCP | in each lab |
