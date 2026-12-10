@@ -18,7 +18,7 @@ flowchart TD
     E -- ARP --> L1[learn sender IP → MAC, port p<br/>if it is in one of our subnets]
     L1 --> A{request for<br/>one of our IPs?}
     A -- yes --> AR[send ARP reply<br/>with the router MAC]
-    A -- "no, request for another host" --> FL[flood it, like a switch]
+    A -- "no, request for another host" --> FL[drop it:<br/>ARP does not cross a router]
     A -- "no, it is a reply" --> W[release the packets<br/>waiting for that IP]
     E -- IPv4 --> L2[learn source IP → MAC, port p<br/>if it is in one of our subnets]
     L2 --> O{destination is<br/>one of our IPs?}
@@ -35,6 +35,8 @@ flowchart TD
 ```
 
 This is the function `packet_in()` of [`rest_router.py`](../rest_router.py), with `_handle_arp()` and `_handle_ipv4()`.
+
+An ARP request for another host is dropped: ARP stays in its subnet and never crosses a router. Between two hosts of the same subnet, the L2 switch of the LAN delivers it.
 
 ## Longest prefix match
 
