@@ -20,6 +20,7 @@ Install Containernet once, following [12_0_INSTALL](12_0_INSTALL/). It creates t
 | [12_7_REST_ROUTER](12_7_REST_ROUTER/) | an SDN controller turns two switches into routers, configured via REST; [wiki](12_7_REST_ROUTER/docs/README.md) with diagrams | 4.4, 5.5 |
 | [12_8_OSPF_FRR](12_8_OSPF_FRR/) | dynamic routing: four FRRouting routers in containers run OSPF (Dijkstra); link failures and costs | 5.2, 5.3 |
 | [12_9_DHCP](12_9_DHCP/) | hosts with no address get one from a DHCP server (dnsmasq) in each LAN: pool, gateway, a reservation by MAC; the DORA exchange, renew and release; the DISCOVER does not cross the SDN routers of 12_7 | 4.3 |
+| [12_10_FLASK](12_10_FLASK/) | a web server written with Flask on a host of the network, a client with curl on another: routes, GET and POST, JSON, status codes, the client IP seen by the server; the base to build exercises with a server and its clients | 2.2 |
 
 Follow them in order: each lab uses what the previous one introduced.
 
