@@ -25,6 +25,7 @@ Lab 12 (network emulation with Containernet) has its own installation and its ow
 | [02_HTTP/02_04_COOKIES](02_HTTP/02_04_COOKIES/) | cookies, cart | change the customer numbers |
 | [02_HTTP/02_05_PERSISTENT_HTTP](02_HTTP/02_05_PERSISTENT_HTTP/) | HTTP/1.0 vs 1.1 | a slower network |
 | [02_HTTP/02_06_HTTP_HOL](02_HTTP/02_06_HTTP_HOL/) | HOL blocking, HTTP/2 | a fourth object |
+| [02_HTTP/02_07_THREADED_SERVER](02_HTTP/02_07_THREADED_SERVER/) | threaded static file server for projects, CSV log | – |
 | [03_SMTP](03_SMTP/) | SMTP by hand | change the receiver |
 | [04_DNS](04_DNS/) | dig, records, cache | who handles the mail of a domain? |
 
