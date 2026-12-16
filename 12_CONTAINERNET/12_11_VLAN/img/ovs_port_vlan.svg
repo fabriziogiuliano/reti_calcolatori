@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="620" height="250" viewBox="0 0 620 250" font-family="Helvetica, Arial, sans-serif">
+  <title>Topology of 02-ovs_port_vlan: s1 is one Open vSwitch bridge with four ports; s1-eth1 (h1) and s1-eth3 (h3) have tag 10, s1-eth2 (h2) and s1-eth4 (h4) have tag 20</title>
+  <defs>
+    <linearGradient id="swTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a9ad9"/><stop offset="1" stop-color="#2585c9"/></linearGradient>
+    <linearGradient id="swFront" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1667a3"/><stop offset="1" stop-color="#0d4f82"/></linearGradient>
+    <marker id="wa" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="3" markerHeight="3" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#fff"/></marker>
+    <symbol id="switch" viewBox="-55 -30 110 60" overflow="visible">
+      <path d="M-46,-18 L-30,-28 L50,-28 L34,-18 Z" fill="url(#swTop)" stroke="#0d4f82" stroke-width="1"/>
+      <rect x="-46" y="-18" width="80" height="30" fill="url(#swFront)"/>
+      <path d="M34,-18 L50,-28 L50,2 L34,12 Z" fill="#0d4f82"/>
+      <g stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round">
+        <line x1="-38" y1="-10" x2="-14" y2="-10" marker-end="url(#wa)"/>
+        <line x1="26" y1="-10" x2="2" y2="-10" marker-end="url(#wa)"/>
+        <line x1="-14" y1="3" x2="-38" y2="3" marker-end="url(#wa)"/>
+        <line x1="2" y1="3" x2="26" y2="3" marker-end="url(#wa)"/>
+      </g>
+    </symbol>
+    <symbol id="pc" viewBox="-32 -30 64 60" overflow="visible">
+      <rect x="-30" y="-28" width="60" height="40" rx="3" fill="#eef2f5" stroke="#4a5866" stroke-width="2"/>
+      <rect x="-25" y="-23" width="50" height="30" fill="#cfe1f2"/>
+      <rect x="-5" y="12" width="10" height="8" fill="#4a5866"/>
+      <rect x="-18" y="20" width="36" height="5" rx="2" fill="#4a5866"/>
+    </symbol>
+    <symbol id="router" viewBox="-55 -32 110 64" overflow="visible">
+      <ellipse cx="0" cy="14" rx="52" ry="16" fill="#0d4f82"/>
+      <rect x="-52" y="-14" width="104" height="28" fill="#1667a3"/>
+      <ellipse cx="0" cy="-14" rx="52" ry="16" fill="#3a9ad9" stroke="#0d4f82"/>
+      <g stroke="#fff" stroke-width="2.4" stroke-linecap="round">
+        <line x1="-24" y1="-20" x2="-8" y2="-16" marker-end="url(#wa)"/>
+        <line x1="24" y1="-8" x2="8" y2="-12" marker-end="url(#wa)"/>
+        <line x1="20" y1="-22" x2="8" y2="-16" marker-end="url(#wa)"/>
+        <line x1="-20" y1="-6" x2="-8" y2="-12" marker-end="url(#wa)"/>
+      </g>
+    </symbol>
+  </defs>
+  <rect width="620" height="250" fill="#fff"/>
+  <rect x="30" y="14" width="560" height="96" rx="8" fill="#f7f8fa" stroke="#9aa5b1" stroke-width="1.5"/>
+  <text x="310" y="33" text-anchor="middle" font-size="14" font-weight="bold" fill="#1f2a33">s1</text>
+  <path d="M90,104 V65 Q90,55 100,55 H225" fill="none" stroke="#9aa5b1" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <line x1="90" y1="116" x2="90" y2="160" stroke="#4a5866" stroke-width="2"/>
+  <rect x="84" y="104" width="12" height="12" rx="2" fill="#fff" stroke="#4a5866" stroke-width="2"/>
+  <text x="102" y="127" text-anchor="start" font-size="11" fill="#4a5866">eth1</text>
+  <use xlink:href="#pc" x="66" y="157" width="48" height="45"/>
+  <text x="90" y="219" text-anchor="middle" font-size="13" font-weight="bold" fill="#1f2a33">h1</text>
+  <text x="90" y="235" text-anchor="middle" font-size="11" fill="#4a5866">10.0.0.1/24</text>
+  <path d="M250,104 V68" fill="none" stroke="#9aa5b1" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <line x1="250" y1="116" x2="250" y2="160" stroke="#4a5866" stroke-width="2"/>
+  <rect x="244" y="104" width="12" height="12" rx="2" fill="#fff" stroke="#4a5866" stroke-width="2"/>
+  <text x="262" y="127" text-anchor="start" font-size="11" fill="#4a5866">eth2</text>
+  <use xlink:href="#pc" x="226" y="157" width="48" height="45"/>
+  <text x="250" y="219" text-anchor="middle" font-size="13" font-weight="bold" fill="#1f2a33">h2</text>
+  <text x="250" y="235" text-anchor="middle" font-size="11" fill="#4a5866">10.0.0.2/24</text>
+  <path d="M370,104 V68" fill="none" stroke="#9aa5b1" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <line x1="370" y1="116" x2="370" y2="160" stroke="#4a5866" stroke-width="2"/>
+  <rect x="364" y="104" width="12" height="12" rx="2" fill="#fff" stroke="#4a5866" stroke-width="2"/>
+  <text x="382" y="127" text-anchor="start" font-size="11" fill="#4a5866">eth3</text>
+  <use xlink:href="#pc" x="346" y="157" width="48" height="45"/>
+  <text x="370" y="219" text-anchor="middle" font-size="13" font-weight="bold" fill="#1f2a33">h3</text>
+  <text x="370" y="235" text-anchor="middle" font-size="11" fill="#4a5866">10.0.0.3/24</text>
+  <path d="M530,104 V65 Q530,55 520,55 H395" fill="none" stroke="#9aa5b1" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <line x1="530" y1="116" x2="530" y2="160" stroke="#4a5866" stroke-width="2"/>
+  <rect x="524" y="104" width="12" height="12" rx="2" fill="#fff" stroke="#4a5866" stroke-width="2"/>
+  <text x="542" y="127" text-anchor="start" font-size="11" fill="#4a5866">eth4</text>
+  <use xlink:href="#pc" x="506" y="157" width="48" height="45"/>
+  <text x="530" y="219" text-anchor="middle" font-size="13" font-weight="bold" fill="#1f2a33">h4</text>
+  <text x="530" y="235" text-anchor="middle" font-size="11" fill="#4a5866">10.0.0.4/24</text>
+  <rect x="225" y="42" width="170" height="26" rx="13" fill="#4a5866"/>
+  <text x="310" y="59" text-anchor="middle" font-size="12" font-weight="bold" fill="#fff">one OVS bridge</text>
+  <path d="M90,104 V65 Q90,55 100,55 H225" fill="none" stroke="#1f7fc4" stroke-width="1.8"/>
+  <line x1="90" y1="116" x2="90" y2="159" stroke="#1f7fc4" stroke-width="2.4"/>
+  <rect x="84" y="104" width="12" height="12" rx="2" fill="#fff" stroke="#1f7fc4" stroke-width="2"/>
+  <text x="99" y="95" text-anchor="start" font-size="12" font-weight="bold" fill="#1f7fc4">tag=10</text>
+  <path d="M250,104 V68" fill="none" stroke="#c0504d" stroke-width="1.8"/>
+  <line x1="250" y1="116" x2="250" y2="159" stroke="#c0504d" stroke-width="2.4"/>
+  <rect x="244" y="104" width="12" height="12" rx="2" fill="#fff" stroke="#c0504d" stroke-width="2"/>
+  <text x="259" y="95" text-anchor="start" font-size="12" font-weight="bold" fill="#c0504d">tag=20</text>
+  <path d="M370,104 V68" fill="none" stroke="#1f7fc4" stroke-width="1.8"/>
+  <line x1="370" y1="116" x2="370" y2="159" stroke="#1f7fc4" stroke-width="2.4"/>
+  <rect x="364" y="104" width="12" height="12" rx="2" fill="#fff" stroke="#1f7fc4" stroke-width="2"/>
+  <text x="361" y="95" text-anchor="end" font-size="12" font-weight="bold" fill="#1f7fc4">tag=10</text>
+  <path d="M530,104 V65 Q530,55 520,55 H395" fill="none" stroke="#c0504d" stroke-width="1.8"/>
+  <line x1="530" y1="116" x2="530" y2="159" stroke="#c0504d" stroke-width="2.4"/>
+  <rect x="524" y="104" width="12" height="12" rx="2" fill="#fff" stroke="#c0504d" stroke-width="2"/>
+  <text x="521" y="95" text-anchor="end" font-size="12" font-weight="bold" fill="#c0504d">tag=20</text>
+</svg>

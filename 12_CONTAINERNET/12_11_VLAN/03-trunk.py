@@ -28,35 +28,28 @@ net.addLink(s1, s2)    # s1-eth2 - s2-eth2, the trunk
 
 net.start()
 
-# 3. Switch s1
-# The trunk port, split in two: .10 adds and removes tag 10, .20 adds and removes tag 20
-s1.cmd('ip link add link s1-eth2 name s1-eth2.10 type vlan id 10')
-s1.cmd('ip link add link s1-eth2 name s1-eth2.20 type vlan id 20')
-s1.cmd('ip link set s1-eth2.10 up')
-s1.cmd('ip link set s1-eth2.20 up')
-# One bridge for each VLAN
-s1.cmd('ip link add brvlan10 type bridge')
-s1.cmd('ip link add brvlan20 type bridge')
-s1.cmd('ip link set s1-eth0 master brvlan10')       # h1 in VLAN 10
-s1.cmd('ip link set s1-eth2.10 master brvlan10')    # trunk, VLAN 10
-s1.cmd('ip link set s1-eth1 master brvlan20')       # h2 in VLAN 20
-s1.cmd('ip link set s1-eth2.20 master brvlan20')    # trunk, VLAN 20
-s1.cmd('ip link set brvlan10 up')
-s1.cmd('ip link set brvlan20 up')
+# 3. Switch s1: one bridge with all the ports, as in 01, then the VLANs of each port
+s1.cmd('ip link add br0 type bridge vlan_filtering 1 vlan_default_pvid 0')
+s1.cmd('ip link set s1-eth0 master br0')
+s1.cmd('ip link set s1-eth1 master br0')
+s1.cmd('ip link set s1-eth2 master br0')
+s1.cmd('ip link set br0 up')
+# Access port: one VLAN, without tag. Trunk: many VLANs; no 'untagged', so the frames keep the tag
+s1.cmd('bridge vlan add dev s1-eth0 vid 10 pvid untagged')    # h1 in VLAN 10
+s1.cmd('bridge vlan add dev s1-eth1 vid 20 pvid untagged')    # h2 in VLAN 20
+s1.cmd('bridge vlan add dev s1-eth2 vid 10')                  # trunk, VLAN 10
+s1.cmd('bridge vlan add dev s1-eth2 vid 20')                  # trunk, VLAN 20
 
 # 4. Switch s2, in the same way
-s2.cmd('ip link add link s2-eth2 name s2-eth2.10 type vlan id 10')
-s2.cmd('ip link add link s2-eth2 name s2-eth2.20 type vlan id 20')
-s2.cmd('ip link set s2-eth2.10 up')
-s2.cmd('ip link set s2-eth2.20 up')
-s2.cmd('ip link add brvlan10 type bridge')
-s2.cmd('ip link add brvlan20 type bridge')
-s2.cmd('ip link set s2-eth0 master brvlan10')       # h3 in VLAN 10
-s2.cmd('ip link set s2-eth2.10 master brvlan10')    # trunk, VLAN 10
-s2.cmd('ip link set s2-eth1 master brvlan20')       # h4 in VLAN 20
-s2.cmd('ip link set s2-eth2.20 master brvlan20')    # trunk, VLAN 20
-s2.cmd('ip link set brvlan10 up')
-s2.cmd('ip link set brvlan20 up')
+s2.cmd('ip link add br0 type bridge vlan_filtering 1 vlan_default_pvid 0')
+s2.cmd('ip link set s2-eth0 master br0')
+s2.cmd('ip link set s2-eth1 master br0')
+s2.cmd('ip link set s2-eth2 master br0')
+s2.cmd('ip link set br0 up')
+s2.cmd('bridge vlan add dev s2-eth0 vid 10 pvid untagged')    # h3 in VLAN 10
+s2.cmd('bridge vlan add dev s2-eth1 vid 20 pvid untagged')    # h4 in VLAN 20
+s2.cmd('bridge vlan add dev s2-eth2 vid 10')                  # trunk, VLAN 10
+s2.cmd('bridge vlan add dev s2-eth2 vid 20')                  # trunk, VLAN 20
 
 # 5. IP configuration of the hosts
 h1.cmd('ip addr add 10.0.0.1/24 dev h1-eth0')
@@ -77,6 +70,7 @@ print(h1.cmd('ping -c 3 10.0.0.4'))
 #   s1 tcpdump -n -e -c 4 -i s1-eth2 icmp    (on the trunk: 802.1Q, vlan 10)
 #   s1 tcpdump -n -e -c 4 -i s1-eth0 icmp    (on the port of h1: no tag)
 #   h1 kill %ping
-#   s1 ip -d link show s1-eth2.10            (vlan protocol 802.1Q id 10)
+#   s1 bridge vlan show                      (s1-eth2 is in both VLANs, without 'Egress Untagged')
+#   s1 bridge fdb show br br0 dynamic        (h3 and h4 are both behind s1-eth2)
 CLI(net)
 net.stop()

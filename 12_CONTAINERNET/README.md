@@ -21,7 +21,7 @@ Install Containernet once, following [12_0_INSTALL](12_0_INSTALL/). It creates t
 | [12_8_OSPF_FRR](12_8_OSPF_FRR/) | dynamic routing: four FRRouting routers in containers run OSPF (Dijkstra); link failures and costs | 5.2, 5.3 |
 | [12_9_DHCP](12_9_DHCP/) | hosts with no address get one from a DHCP server (dnsmasq) in each LAN: pool, gateway, a reservation by MAC; the DORA exchange, renew and release; the DISCOVER does not cross the SDN routers of 12_7 | 4.3 |
 | [12_10_FLASK](12_10_FLASK/) | a web server written with Flask on a host of the network, a client with curl on another: routes, GET and POST, JSON, status codes, the client IP seen by the server; the base to build exercises with a server and its clients | 2.2 |
-| [12_11_VLAN](12_11_VLAN/) | VLANs with Linux bridges: one switch split into two LANs, a trunk between two switches with the 802.1Q tags seen in tcpdump, a router on a stick between the VLANs, the trunk as a bottleneck, and the same VLANs with Open vSwitch | 6.4 |
+| [12_11_VLAN](12_11_VLAN/) | VLANs in two ways, with the Linux bridge and with Open vSwitch: one switch split into two LANs, then a trunk between two switches with the 802.1Q tags seen in tcpdump; a router on a stick between the VLANs, and the trunk as a bottleneck | 6.4 |
 
 Follow them in order: each lab uses what the previous one introduced.
 

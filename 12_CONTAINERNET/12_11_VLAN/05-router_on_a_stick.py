@@ -28,21 +28,20 @@ net.addLink(s1, r1)    # s1-eth4 - r1-eth0, the trunk
 
 net.start()
 
-# 3. The switch: the trunk port split by VLAN, and one bridge for each VLAN
-s1.cmd('ip link add link s1-eth4 name s1-eth4.10 type vlan id 10')
-s1.cmd('ip link add link s1-eth4 name s1-eth4.20 type vlan id 20')
-s1.cmd('ip link set s1-eth4.10 up')
-s1.cmd('ip link set s1-eth4.20 up')
-s1.cmd('ip link add brvlan10 type bridge')
-s1.cmd('ip link add brvlan20 type bridge')
-s1.cmd('ip link set s1-eth0 master brvlan10')       # h1 in VLAN 10
-s1.cmd('ip link set s1-eth1 master brvlan10')       # h2 in VLAN 10
-s1.cmd('ip link set s1-eth4.10 master brvlan10')    # trunk, VLAN 10
-s1.cmd('ip link set s1-eth2 master brvlan20')       # h3 in VLAN 20
-s1.cmd('ip link set s1-eth3 master brvlan20')       # h4 in VLAN 20
-s1.cmd('ip link set s1-eth4.20 master brvlan20')    # trunk, VLAN 20
-s1.cmd('ip link set brvlan10 up')
-s1.cmd('ip link set brvlan20 up')
+# 3. The switch: one bridge, four access ports and the trunk, as in 03
+s1.cmd('ip link add br0 type bridge vlan_filtering 1 vlan_default_pvid 0')
+s1.cmd('ip link set s1-eth0 master br0')
+s1.cmd('ip link set s1-eth1 master br0')
+s1.cmd('ip link set s1-eth2 master br0')
+s1.cmd('ip link set s1-eth3 master br0')
+s1.cmd('ip link set s1-eth4 master br0')
+s1.cmd('ip link set br0 up')
+s1.cmd('bridge vlan add dev s1-eth0 vid 10 pvid untagged')    # h1 in VLAN 10
+s1.cmd('bridge vlan add dev s1-eth1 vid 10 pvid untagged')    # h2 in VLAN 10
+s1.cmd('bridge vlan add dev s1-eth2 vid 20 pvid untagged')    # h3 in VLAN 20
+s1.cmd('bridge vlan add dev s1-eth3 vid 20 pvid untagged')    # h4 in VLAN 20
+s1.cmd('bridge vlan add dev s1-eth4 vid 10')                  # trunk, VLAN 10
+s1.cmd('bridge vlan add dev s1-eth4 vid 20')                  # trunk, VLAN 20
 
 # 4. The router: one physical interface, two sub-interfaces, one address in each VLAN
 r1.cmd('ip link add link r1-eth0 name r1-eth0.10 type vlan id 10')

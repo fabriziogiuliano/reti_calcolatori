@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1040" height="370" viewBox="0 0 1040 370" font-family="Helvetica, Arial, sans-serif">
-  <title>Topology of 02-trunk: in each switch the bridge brvlan10 joins eth0 and eth2.10, the bridge brvlan20 joins eth1 and eth2.20; eth2.10 and eth2.20 are on the port eth2, and one trunk cable joins the two eth2 ports</title>
+  <title>Topology of 03-trunk: s1 and s2 have one bridge br0 each; the ports of the hosts are in VLAN 10 or 20, untagged; the port eth2 is in both VLANs and carries the 802.1Q frames</title>
   <defs>
     <linearGradient id="swTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a9ad9"/><stop offset="1" stop-color="#2585c9"/></linearGradient>
     <linearGradient id="swFront" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1667a3"/><stop offset="1" stop-color="#0d4f82"/></linearGradient>
@@ -36,70 +36,54 @@
   <rect width="1040" height="370" fill="#fff"/>
   <rect x="25" y="32" width="410" height="200" rx="8" fill="#f7f8fa" stroke="#9aa5b1" stroke-width="1.5"/>
   <text x="230" y="24" text-anchor="middle" font-size="14" font-weight="bold" fill="#1f2a33">switch s1</text>
-  <rect x="424" y="66" width="22" height="134" rx="3" fill="#fff" stroke="#8a5a00" stroke-width="2"/>
-  <text x="427" y="216" text-anchor="end" font-size="12" font-weight="bold" fill="#8a5a00">s1-eth2</text>
-  <path d="M95,88 H303" fill="none" stroke="#1f7fc4" stroke-width="2" stroke-dasharray="5 3"/>
-  <path d="M403,88 H424" fill="none" stroke="#1f7fc4" stroke-width="2" stroke-dasharray="5 3"/>
-  <path d="M95,88 V226" fill="none" stroke="#1f7fc4" stroke-width="2" stroke-dasharray="5 3"/>
-  <use xlink:href="#switch" x="44.4" y="60.4" width="101.2" height="55.2"/>
-  <text x="95" y="56" text-anchor="middle" font-size="12" font-weight="bold" fill="#1f7fc4">bridge brvlan10</text>
-  <rect x="303" y="69" width="100" height="38" rx="4" fill="#fff" stroke="#1f7fc4" stroke-width="2"/>
-  <text x="353" y="86" text-anchor="middle" font-size="12" font-weight="bold" fill="#1f7fc4">s1-eth2.10</text>
-  <text x="353" y="101" text-anchor="middle" font-size="11" fill="#4a5866">802.1Q tag 10</text>
+  <path d="M220,110 L95,226" fill="none" stroke="#9aa5b1" stroke-width="2" stroke-dasharray="5 3"/>
   <line x1="95" y1="238" x2="95" y2="280" stroke="#1f7fc4" stroke-width="2"/>
   <rect x="89" y="226" width="12" height="12" rx="2" fill="#fff" stroke="#1f7fc4" stroke-width="2"/>
   <text x="107" y="251" text-anchor="start" font-size="12" font-weight="bold" fill="#1f7fc4">s1-eth0</text>
   <use xlink:href="#pc" x="71" y="277" width="48" height="45"/>
   <text x="95" y="339" text-anchor="middle" font-size="13" font-weight="bold" fill="#1f2a33">h1</text>
   <text x="95" y="355" text-anchor="middle" font-size="11" fill="#1f7fc4">10.0.0.1/24</text>
-  <path d="M220,175 H303" fill="none" stroke="#c0504d" stroke-width="2" stroke-dasharray="5 3"/>
-  <path d="M403,175 H424" fill="none" stroke="#c0504d" stroke-width="2" stroke-dasharray="5 3"/>
-  <path d="M220,175 V226" fill="none" stroke="#c0504d" stroke-width="2" stroke-dasharray="5 3"/>
-  <use xlink:href="#switch" x="169.4" y="147.4" width="101.2" height="55.2"/>
-  <text x="220" y="143" text-anchor="middle" font-size="12" font-weight="bold" fill="#c0504d">bridge brvlan20</text>
-  <rect x="303" y="156" width="100" height="38" rx="4" fill="#fff" stroke="#c0504d" stroke-width="2"/>
-  <text x="353" y="173" text-anchor="middle" font-size="12" font-weight="bold" fill="#c0504d">s1-eth2.20</text>
-  <text x="353" y="188" text-anchor="middle" font-size="11" fill="#4a5866">802.1Q tag 20</text>
+  <path d="M220,110 L220,226" fill="none" stroke="#9aa5b1" stroke-width="2" stroke-dasharray="5 3"/>
   <line x1="220" y1="238" x2="220" y2="280" stroke="#c0504d" stroke-width="2"/>
   <rect x="214" y="226" width="12" height="12" rx="2" fill="#fff" stroke="#c0504d" stroke-width="2"/>
   <text x="232" y="251" text-anchor="start" font-size="12" font-weight="bold" fill="#c0504d">s1-eth1</text>
   <use xlink:href="#pc" x="196" y="277" width="48" height="45"/>
   <text x="220" y="339" text-anchor="middle" font-size="13" font-weight="bold" fill="#1f2a33">h2</text>
   <text x="220" y="355" text-anchor="middle" font-size="11" fill="#c0504d">10.0.0.2/24</text>
+  <use xlink:href="#switch" x="169.4" y="82.4" width="101.2" height="55.2"/>
+  <text x="220" y="78" text-anchor="middle" font-size="12" font-weight="bold" fill="#1f2a33">bridge br0</text>
   <rect x="605" y="32" width="410" height="200" rx="8" fill="#f7f8fa" stroke="#9aa5b1" stroke-width="1.5"/>
   <text x="810" y="24" text-anchor="middle" font-size="14" font-weight="bold" fill="#1f2a33">switch s2</text>
-  <rect x="594" y="66" width="22" height="134" rx="3" fill="#fff" stroke="#8a5a00" stroke-width="2"/>
-  <text x="613" y="216" text-anchor="start" font-size="12" font-weight="bold" fill="#8a5a00">s2-eth2</text>
-  <path d="M945,88 H737" fill="none" stroke="#1f7fc4" stroke-width="2" stroke-dasharray="5 3"/>
-  <path d="M637,88 H616" fill="none" stroke="#1f7fc4" stroke-width="2" stroke-dasharray="5 3"/>
-  <path d="M945,88 V226" fill="none" stroke="#1f7fc4" stroke-width="2" stroke-dasharray="5 3"/>
-  <use xlink:href="#switch" x="894.4" y="60.4" width="101.2" height="55.2"/>
-  <text x="945" y="56" text-anchor="middle" font-size="12" font-weight="bold" fill="#1f7fc4">bridge brvlan10</text>
-  <rect x="637" y="69" width="100" height="38" rx="4" fill="#fff" stroke="#1f7fc4" stroke-width="2"/>
-  <text x="687" y="86" text-anchor="middle" font-size="12" font-weight="bold" fill="#1f7fc4">s2-eth2.10</text>
-  <text x="687" y="101" text-anchor="middle" font-size="11" fill="#4a5866">802.1Q tag 10</text>
+  <path d="M820,110 L945,226" fill="none" stroke="#9aa5b1" stroke-width="2" stroke-dasharray="5 3"/>
   <line x1="945" y1="238" x2="945" y2="280" stroke="#1f7fc4" stroke-width="2"/>
   <rect x="939" y="226" width="12" height="12" rx="2" fill="#fff" stroke="#1f7fc4" stroke-width="2"/>
   <text x="957" y="251" text-anchor="start" font-size="12" font-weight="bold" fill="#1f7fc4">s2-eth0</text>
   <use xlink:href="#pc" x="921" y="277" width="48" height="45"/>
   <text x="945" y="339" text-anchor="middle" font-size="13" font-weight="bold" fill="#1f2a33">h3</text>
   <text x="945" y="355" text-anchor="middle" font-size="11" fill="#1f7fc4">10.0.0.3/24</text>
-  <path d="M820,175 H737" fill="none" stroke="#c0504d" stroke-width="2" stroke-dasharray="5 3"/>
-  <path d="M637,175 H616" fill="none" stroke="#c0504d" stroke-width="2" stroke-dasharray="5 3"/>
-  <path d="M820,175 V226" fill="none" stroke="#c0504d" stroke-width="2" stroke-dasharray="5 3"/>
-  <use xlink:href="#switch" x="769.4" y="147.4" width="101.2" height="55.2"/>
-  <text x="820" y="143" text-anchor="middle" font-size="12" font-weight="bold" fill="#c0504d">bridge brvlan20</text>
-  <rect x="637" y="156" width="100" height="38" rx="4" fill="#fff" stroke="#c0504d" stroke-width="2"/>
-  <text x="687" y="173" text-anchor="middle" font-size="12" font-weight="bold" fill="#c0504d">s2-eth2.20</text>
-  <text x="687" y="188" text-anchor="middle" font-size="11" fill="#4a5866">802.1Q tag 20</text>
+  <path d="M820,110 L820,226" fill="none" stroke="#9aa5b1" stroke-width="2" stroke-dasharray="5 3"/>
   <line x1="820" y1="238" x2="820" y2="280" stroke="#c0504d" stroke-width="2"/>
   <rect x="814" y="226" width="12" height="12" rx="2" fill="#fff" stroke="#c0504d" stroke-width="2"/>
   <text x="832" y="251" text-anchor="start" font-size="12" font-weight="bold" fill="#c0504d">s2-eth1</text>
   <use xlink:href="#pc" x="796" y="277" width="48" height="45"/>
   <text x="820" y="339" text-anchor="middle" font-size="13" font-weight="bold" fill="#1f2a33">h4</text>
   <text x="820" y="355" text-anchor="middle" font-size="11" fill="#c0504d">10.0.0.4/24</text>
-  <line x1="446" y1="132" x2="594" y2="132" stroke="#8a5a00" stroke-width="5"/>
-  <text x="520" y="118" text-anchor="middle" font-size="14" font-weight="bold" fill="#8a5a00">trunk</text>
-  <text x="520" y="154" text-anchor="middle" font-size="12" fill="#8a5a00">one cable,</text>
-  <text x="520" y="170" text-anchor="middle" font-size="12" fill="#8a5a00">VLAN 10 and 20</text>
+  <use xlink:href="#switch" x="769.4" y="82.4" width="101.2" height="55.2"/>
+  <text x="820" y="78" text-anchor="middle" font-size="12" font-weight="bold" fill="#1f2a33">bridge br0</text>
+  <line x1="446" y1="110" x2="594" y2="110" stroke="#8a5a00" stroke-width="5"/>
+  <rect x="424" y="88.0" width="22" height="44" rx="3" fill="#fff" stroke="#8a5a00" stroke-width="2"/>
+  <rect x="594" y="88.0" width="22" height="44" rx="3" fill="#fff" stroke="#8a5a00" stroke-width="2"/>
+  <text x="427" y="150" text-anchor="end" font-size="12" font-weight="bold" fill="#8a5a00">s1-eth2</text>
+  <path d="M272,110 H424" fill="none" stroke="#8a5a00" stroke-width="2" stroke-dasharray="5 3"/>
+  <text x="613" y="150" text-anchor="start" font-size="12" font-weight="bold" fill="#8a5a00">s2-eth2</text>
+  <path d="M768,110 H616" fill="none" stroke="#8a5a00" stroke-width="2" stroke-dasharray="5 3"/>
+  <text x="520" y="96" text-anchor="middle" font-size="14" font-weight="bold" fill="#8a5a00">trunk</text>
+  <text x="85" y="212" text-anchor="end" font-size="13" font-weight="bold" fill="#1f7fc4">vid 10</text>
+  <text x="955" y="212" text-anchor="start" font-size="13" font-weight="bold" fill="#1f7fc4">vid 10</text>
+  <text x="230" y="212" text-anchor="start" font-size="13" font-weight="bold" fill="#c0504d">vid 20</text>
+  <text x="810" y="212" text-anchor="end" font-size="13" font-weight="bold" fill="#c0504d">vid 20</text>
+  <text x="350" y="100" text-anchor="middle" font-size="13" font-weight="bold" fill="#8a5a00">vid 10, vid 20</text>
+  <text x="690" y="100" text-anchor="middle" font-size="13" font-weight="bold" fill="#8a5a00">vid 10, vid 20</text>
+  <text x="520" y="134" text-anchor="middle" font-size="12" fill="#8a5a00">802.1Q tags</text>
+  <text x="520" y="150" text-anchor="middle" font-size="12" fill="#8a5a00">10 and 20</text>
 </svg>

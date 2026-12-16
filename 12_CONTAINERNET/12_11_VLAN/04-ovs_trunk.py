@@ -5,7 +5,7 @@ from mininet.log import setLogLevel
 
 setLogLevel('info')
 
-# The network of 02-trunk.py with Open vSwitch: one bridge for each switch,
+# The network of 03-trunk.py with Open vSwitch: one bridge for each switch,
 # and the VLAN is a property of the port (tag, trunks).
 #
 #   VLAN 10: h1 10.0.0.1 (on s1), h3 10.0.0.3 (on s2)
@@ -57,7 +57,7 @@ print(h1.cmd('ping -c 3 10.0.0.4'))
 #   sh ovs-vsctl show                        (the ports with tag and trunks)
 #   sh ovs-appctl fdb/show s1                (one MAC table, with the column VLAN)
 #   h1 ping 10.0.0.3 > /dev/null &
-#   sh tcpdump -n -e -c 4 -i s1-eth3 icmp    (on the trunk: 802.1Q, vlan 10, as in 02)
+#   sh tcpdump -n -e -c 4 -i s1-eth3 icmp    (on the trunk: 802.1Q, vlan 10, as in 03)
 #   sh tcpdump -n -e -c 4 -i s1-eth1 icmp    (on the port of h1: no tag)
 #   h1 kill %ping
 #   sh ovs-vsctl set port s1-eth2 tag=10     (move h2 to VLAN 10)

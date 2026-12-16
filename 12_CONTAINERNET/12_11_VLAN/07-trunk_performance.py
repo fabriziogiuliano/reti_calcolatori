@@ -8,7 +8,7 @@ from buffer_link import BufferLink
 
 setLogLevel('info')
 
-# The network of 03-router_on_a_stick.py with real channels (BufferLink, see buffer_link.py):
+# The network of 05-router_on_a_stick.py with real channels (BufferLink, see buffer_link.py):
 #   hosts - s1:  1 Gbit/s, 1 ms
 #   s1 - r1:     100 Mbit/s, 10 ms, the trunk
 # Traffic inside a VLAN stays in s1; traffic between VLANs crosses the trunk twice.
@@ -31,23 +31,22 @@ net.addLink(s1, r1, cls=BufferLink, bw=100, delay='10ms', buffer=400)    # s1-et
 
 net.start()
 
-# 3. The switch, as in 03
-s1.cmd('ip link add link s1-eth4 name s1-eth4.10 type vlan id 10')
-s1.cmd('ip link add link s1-eth4 name s1-eth4.20 type vlan id 20')
-s1.cmd('ip link set s1-eth4.10 up')
-s1.cmd('ip link set s1-eth4.20 up')
-s1.cmd('ip link add brvlan10 type bridge')
-s1.cmd('ip link add brvlan20 type bridge')
-s1.cmd('ip link set s1-eth0 master brvlan10')       # h1 in VLAN 10
-s1.cmd('ip link set s1-eth1 master brvlan10')       # h2 in VLAN 10
-s1.cmd('ip link set s1-eth4.10 master brvlan10')    # trunk, VLAN 10
-s1.cmd('ip link set s1-eth2 master brvlan20')       # h3 in VLAN 20
-s1.cmd('ip link set s1-eth3 master brvlan20')       # h4 in VLAN 20
-s1.cmd('ip link set s1-eth4.20 master brvlan20')    # trunk, VLAN 20
-s1.cmd('ip link set brvlan10 up')
-s1.cmd('ip link set brvlan20 up')
+# 3. The switch, as in 05
+s1.cmd('ip link add br0 type bridge vlan_filtering 1 vlan_default_pvid 0')
+s1.cmd('ip link set s1-eth0 master br0')
+s1.cmd('ip link set s1-eth1 master br0')
+s1.cmd('ip link set s1-eth2 master br0')
+s1.cmd('ip link set s1-eth3 master br0')
+s1.cmd('ip link set s1-eth4 master br0')
+s1.cmd('ip link set br0 up')
+s1.cmd('bridge vlan add dev s1-eth0 vid 10 pvid untagged')    # h1 in VLAN 10
+s1.cmd('bridge vlan add dev s1-eth1 vid 10 pvid untagged')    # h2 in VLAN 10
+s1.cmd('bridge vlan add dev s1-eth2 vid 20 pvid untagged')    # h3 in VLAN 20
+s1.cmd('bridge vlan add dev s1-eth3 vid 20 pvid untagged')    # h4 in VLAN 20
+s1.cmd('bridge vlan add dev s1-eth4 vid 10')                  # trunk, VLAN 10
+s1.cmd('bridge vlan add dev s1-eth4 vid 20')                  # trunk, VLAN 20
 
-# 4. The router, as in 03
+# 4. The router, as in 05
 r1.cmd('ip link add link r1-eth0 name r1-eth0.10 type vlan id 10')
 r1.cmd('ip link add link r1-eth0 name r1-eth0.20 type vlan id 20')
 r1.cmd('ip link set r1-eth0.10 up')
@@ -56,7 +55,7 @@ r1.cmd('ip addr add 10.0.10.254/24 dev r1-eth0.10')
 r1.cmd('ip addr add 10.0.20.254/24 dev r1-eth0.20')
 r1.cmd('sysctl -w net.ipv4.ip_forward=1')
 
-# 5. IP configuration of the hosts, as in 03
+# 5. IP configuration of the hosts, as in 05
 h1.cmd('ip addr add 10.0.10.1/24 dev h1-eth0')
 h1.cmd('ip route add default via 10.0.10.254')
 h2.cmd('ip addr add 10.0.10.2/24 dev h2-eth0')
