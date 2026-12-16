@@ -25,9 +25,9 @@ class MyTopology(Topo):
 
         # Add links: BufferLink (buffer_link.py) = bandwidth, propagation delay and
         # buffer of the output port kept apart; buffer in packets, in each direction
-        self.addLink(h1, s1, cls=BufferLink, bw=1, delay="2ms", buffer=20)
-        self.addLink(s1, s2, cls=BufferLink, bw=1, delay="5ms", buffer=20)
-        self.addLink(s2, h2, cls=BufferLink, bw=1, delay="2ms", buffer=20)
+        self.addLink(h1, s1, cls=BufferLink, bw=100, delay="2ms", buffer=20)
+        self.addLink(s1, s2, cls=BufferLink, bw=100, delay="5ms", buffer=20)
+        self.addLink(s2, h2, cls=BufferLink, bw=100, delay="2ms", buffer=20)
 
 def topology():
     net = Mininet(controller=RemoteController, switch=OVSKernelSwitch, autoSetMacs=True, topo=MyTopology())

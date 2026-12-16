@@ -98,6 +98,7 @@ print(h4.cmd('ping -c1 192.168.1.10'))
 #   sh cat /tmp/dnsmasq_lan1.log             (DISCOVER, OFFER, REQUEST, ACK)
 #   h2 dhcpcd -4 -U h2-eth0                  (the lease seen by the client)
 #   h2 dhcpcd -4 -n h2-eth0                  (renew the lease; -k: release it)
+
 CLI(net)
 
 # dhcpcd and dnsmasq run in the background: release the leases, stop the servers
@@ -107,4 +108,6 @@ h3.cmd('dhcpcd -4 -k h3-eth0')
 h4.cmd('dhcpcd -4 -k h4-eth0')
 
 d1.cmd('kill $(cat /tmp/dnsmasq_lan*.pid)')
+d2.cmd('kill $(cat /tmp/dnsmasq_lan*.pid)')
+
 net.stop()
